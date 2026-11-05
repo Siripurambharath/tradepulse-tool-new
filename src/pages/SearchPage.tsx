@@ -636,26 +636,43 @@ const loadFilters = async () => {
       setSelected(new Set(rows.map((r) => r.buyer_id)));
     }
   };
+const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_interested') => {
+  if (!buyer.email_revealed) {
+    toast.error('Please reveal email first.');
+    return;
+  }
+  if (!buyer.phone_revealed) {
+    toast.error('Please reveal phone first.');
+    return;
+  }
+  setSubmittingId(buyer.buyer_id);
 
-  const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_interested') => {
-    if (!buyer.email_revealed) {
-      toast.error('Please reveal email first.');
-      return;
-    }
-    if (!buyer.phone_revealed) {
-      toast.error('Please reveal phone first.');
-      return;
-    }
-    setSubmittingId(buyer.buyer_id);
+  try {
+    const seller = JSON.parse(localStorage.getItem("seller") || "{}");
+    const sellerId = seller.id || null;
 
-    try {
+    // ✅ If a response already exists → UPDATE (PUT), else → INSERT (POST)
+    const hasExistingResponse = buyer.response === 'interested' || buyer.response === 'not_interested';
+
+    let data: any;
+
+    if (hasExistingResponse) {
+      const res = await fetch(`${API}/api/store-response/${buyer.buyer_id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          response: responseType,
+          seller_id: sellerId,
+        }),
+      });
+      data = await res.json();
+    } else {
       const firstEmail = buyer.emails?.split(',')[0]?.trim();
       if (!firstEmail) {
         toast.error('No email found');
         return;
       }
 
-      const seller = JSON.parse(localStorage.getItem("seller") || "{}");
       const payload = {
         email: firstEmail,
         response: responseType,
@@ -665,49 +682,53 @@ const loadFilters = async () => {
         productName: buyer.product,
         templateUsed: 'Manual Entry',
         buyer_id: buyer.buyer_id,
-        seller_id: seller.id || null,
+        seller_id: sellerId,
         hsn_code: buyer.hsn_code || ''
       };
 
-      const response = await fetch(`${API}/api/store-response`, {
+      const res = await fetch(`${API}/api/store-response`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-
-      const data = await response.json();
-
-      if (data.success) {
-          setRows((prev) =>
-          prev.map((row) =>
-            row.buyer_id === buyer.buyer_id ? { ...row, response: responseType } : row
-          )
-        );
-        toast.success(`${responseType === 'interested' ? '✓ Interested' : '✗ Not Interested'} recorded!`);
-
-        const actionId = responseType === 'interested' ? 6 : 7;
-        await createActivityLog(actionId, 1,
-          `${responseType === 'interested' ? 'Interested' : 'Not Interested'}: ${buyer.company_name}`,
-          {
-            buyer_id: buyer.buyer_id,
-            company_name: buyer.company_name,
-            email: buyer.emails,
-            product: buyer.product,
-            hsn_code: buyer.hsn_code,
-            response: responseType
-          }
-        );
-      } else {
-        toast.error(data.error || 'Failed to record response');
-      }
-    } catch (error) {
-      console.error('Error:', error);
-      toast.error('Failed to record response');
-    } finally {
-      setSubmittingId(null);
+      data = await res.json();
     }
-  };
 
+    if (data.success) {
+      setRows((prev) =>
+        prev.map((row) =>
+          row.buyer_id === buyer.buyer_id ? { ...row, response: responseType } : row
+        )
+      );
+      toast.success(
+        `${responseType === 'interested' ? '✓ Interested' : '✗ Not Interested'} ${hasExistingResponse ? 'updated' : 'recorded'}!`
+      );
+
+      const actionId = responseType === 'interested' ? 6 : 7;
+      await createActivityLog(
+        actionId,
+        1,
+        `${responseType === 'interested' ? 'Interested' : 'Not Interested'}: ${buyer.company_name}`,
+        {
+          buyer_id: buyer.buyer_id,
+          company_name: buyer.company_name,
+          email: buyer.emails,
+          product: buyer.product,
+          hsn_code: buyer.hsn_code,
+          response: responseType,
+          operation: hasExistingResponse ? 'UPDATE' : 'INSERT',
+        }
+      );
+    } else {
+      toast.error(data.error || 'Failed to record response');
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    toast.error('Failed to record response');
+  } finally {
+    setSubmittingId(null);
+  }
+};
   const getSelectedBuyers = () => rows.filter(r => selected.has(r.buyer_id));
 
   const getUniqueProducts = () => {
