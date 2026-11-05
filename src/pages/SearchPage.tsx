@@ -36,8 +36,7 @@ interface Buyer {
   emails: string;
   phone_revealed: boolean;
   email_revealed: boolean;
-    response: 'interested' | 'not_interested' | 'replied' | null; 
-
+  response: 'interested' | 'not_interested' | 'replied' | null;
 }
 
 // Activity Log Helper Functions
@@ -61,9 +60,14 @@ const getIPAddress = async () => {
   }
 };
 
-const createActivityLog = async (actionId: number, moduleId: number, description: string, additionalData?: any) => {
+const createActivityLog = async (
+  actionId: number,
+  moduleId: number,
+  description: string,
+  additionalData?: any
+) => {
   try {
-    const seller = JSON.parse(localStorage.getItem("seller") || "{}");
+    const seller = JSON.parse(localStorage.getItem('seller') || '{}');
     const ipAddress = await getIPAddress();
     const device = getDeviceInfo();
 
@@ -77,14 +81,12 @@ const createActivityLog = async (actionId: number, moduleId: number, description
       ipAddress,
       device,
       status: 'SUCCESS',
-      ...additionalData
+      ...additionalData,
     };
 
     const response = await fetch(`${ACTIVITY_URL}/api/activity-log`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(logData),
     });
 
@@ -99,21 +101,17 @@ const createActivityLog = async (actionId: number, moduleId: number, description
   }
 };
 
-
-  
-
-  const formatPhoneNumbers = (contacts) => {
-  if (!contacts) return "-";
+const formatPhoneNumbers = (contacts: any) => {
+  if (!contacts) return '-';
 
   return String(contacts)
-    .split(",")
+    .split(',')
     .map((number) => {
       const phone = number.trim();
-      return phone.replace(/^(\+?91)\s*(\d{10})$/, "$1 $2");
+      return phone.replace(/^(\+?91)\s*(\d{10})$/, '$1 $2');
     })
-    .join(", ");
+    .join(', ');
 };
-
 
 /* ---------- Small visual helpers (avatar + status pill) ---------- */
 
@@ -169,12 +167,13 @@ const REVEAL_STYLES: Record<RevealState, { label: string; className: string }> =
 function StatusPill({ state }: { state: RevealState }) {
   const s = REVEAL_STYLES[state];
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${s.className}`}>
+    <span
+      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${s.className}`}
+    >
       {s.label}
     </span>
   );
 }
-
 
 function getResponseButtonClass(
   current: Buyer['response'],
@@ -208,11 +207,12 @@ function BuyerDetailModal({
     { label: 'HSN Code', value: buyer.hsn_code, icon: <Hash className="h-4 w-4" style={{ color: '#8EE147' }} /> },
     { label: 'Country', value: buyer.country, icon: <Globe className="h-4 w-4" style={{ color: '#8EE147' }} /> },
     { label: 'Website', value: buyer.website, icon: <Globe className="h-4 w-4" style={{ color: '#8EE147' }} /> },
-{
-  label: 'Contacts',
-  value: formatPhoneNumbers(buyer.contacts),
-  icon: <User className="h-4 w-4" style={{ color: '#8EE147' }} />
-},    { label: 'Emails', value: buyer.emails, icon: <AtSign className="h-4 w-4" style={{ color: '#8EE147' }} /> },
+    {
+      label: 'Contacts',
+      value: formatPhoneNumbers(buyer.contacts),
+      icon: <User className="h-4 w-4" style={{ color: '#8EE147' }} />,
+    },
+    { label: 'Emails', value: buyer.emails, icon: <AtSign className="h-4 w-4" style={{ color: '#8EE147' }} /> },
     {
       label: 'Date',
       value: buyer.buyer_date
@@ -300,11 +300,21 @@ function BuyerDetailModal({
 
 const Calendar = ({ className }: { className?: string }) => (
   <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+    />
   </svg>
 );
 
-function CopyButton({ value, type, buyerId, companyName }: {
+function CopyButton({
+  value,
+  type,
+  buyerId,
+  companyName,
+}: {
   value: string;
   type: 'phone' | 'email';
   buyerId?: number;
@@ -329,7 +339,7 @@ function CopyButton({ value, type, buyerId, companyName }: {
           copyType: type,
           copiedValue: value,
           buyer_id: buyerId,
-          company_name: companyName
+          company_name: companyName,
         }
       );
 
@@ -347,10 +357,11 @@ function CopyButton({ value, type, buyerId, companyName }: {
       className="shrink-0 p-0.5 rounded hover:bg-slate-100 transition-colors"
       title={`Copy ${type === 'email' ? 'email' : 'phone'}`}
     >
-      {copied ? 
-        <Check className="h-3 w-3" style={{ color: '#8EE147' }} /> : 
+      {copied ? (
+        <Check className="h-3 w-3" style={{ color: '#8EE147' }} />
+      ) : (
         <Copy className="h-3 w-3" style={{ color: '#94A3B8' }} />
-      }
+      )}
     </button>
   );
 }
@@ -362,12 +373,12 @@ export default function SearchPage() {
   const [countries, setCountries] = useState<any[]>([]);
   const [countryFilter, setCountryFilter] = useState('all');
   const [productFilter, setProductFilter] = useState('all');
- const [products, setProducts] = useState<any[]>([]);
-const [productsLoading, setProductsLoading] = useState(false);
-const [productsHasMore, setProductsHasMore] = useState(false);
-const productsOffsetRef = useRef(0);
-const productsFetchingRef = useRef(false);
-const PRODUCTS_LIMIT = 50;
+  const [products, setProducts] = useState<any[]>([]);
+  const [productsLoading, setProductsLoading] = useState(false);
+  const [productsHasMore, setProductsHasMore] = useState(false);
+  const productsOffsetRef = useRef(0);
+  const productsFetchingRef = useRef(false);
+  const PRODUCTS_LIMIT = 50;
   const [page, setPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -392,7 +403,7 @@ const PRODUCTS_LIMIT = 50;
   const revealContact = async (buyerId: number, type: 'phone' | 'email') => {
     setRevealingId(buyerId);
     try {
-      const seller = JSON.parse(localStorage.getItem("seller") || "{}");
+      const seller = JSON.parse(localStorage.getItem('seller') || '{}');
       const res = await fetch(`${API}/buyers/${buyerId}/reveal-contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -401,7 +412,7 @@ const PRODUCTS_LIMIT = 50;
       const json = await res.json();
 
       if (json.success) {
-        const buyer = rows.find(r => r.buyer_id === buyerId);
+        const buyer = rows.find((r) => r.buyer_id === buyerId);
 
         setRows((prev) =>
           prev.map((r) =>
@@ -421,13 +432,13 @@ const PRODUCTS_LIMIT = 50;
           await createActivityLog(40, 1, `Revealed phone for: ${buyer?.company_name}`, {
             buyer_id: buyerId,
             company_name: buyer?.company_name,
-            phone: json.data.contacts
+            phone: json.data.contacts,
           });
         } else {
           await createActivityLog(41, 1, `Revealed email for: ${buyer?.company_name}`, {
             buyer_id: buyerId,
             company_name: buyer?.company_name,
-            email: json.data.emails
+            email: json.data.emails,
           });
         }
 
@@ -455,63 +466,64 @@ const PRODUCTS_LIMIT = 50;
       }
     };
   }, []);
-const fetchProducts = async (reset = false) => {
-  if (productsFetchingRef.current) return;
-  productsFetchingRef.current = true;
-  setProductsLoading(true);
 
-  try {
-    const offset = reset ? 0 : productsOffsetRef.current;
-    const res = await fetch(
-      `${API}/filters/dropdown/products?limit=${PRODUCTS_LIMIT}&offset=${offset}`
-    );
-    const json = await res.json();
-    const list: any[] = Array.isArray(json) ? json : json?.data ?? [];
-    const hasMore: boolean = Array.isArray(json) ? false : !!json?.has_more;
+  const fetchProducts = async (reset = false) => {
+    if (productsFetchingRef.current) return;
+    productsFetchingRef.current = true;
+    setProductsLoading(true);
 
-    setProducts((prev) => {
-      const seen = new Set(prev.map((p) => p.product));
-      const merged = reset
-        ? list
-        : [...prev, ...list.filter((p) => !seen.has(p.product))];
-      productsOffsetRef.current = merged.length;
-      return merged;
-    });
-    setProductsHasMore(hasMore);
-  } catch (err) {
-    console.error('fetchProducts failed:', err);
-  } finally {
-    productsFetchingRef.current = false;
-    setProductsLoading(false);
-  }
-};
+    try {
+      const offset = reset ? 0 : productsOffsetRef.current;
+      const res = await fetch(
+        `${API}/filters/dropdown/products?limit=${PRODUCTS_LIMIT}&offset=${offset}`
+      );
+      const json = await res.json();
+      const list: any[] = Array.isArray(json) ? json : json?.data ?? [];
+      const hasMore: boolean = Array.isArray(json) ? false : !!json?.has_more;
 
-const loadFilters = async () => {
-  try {
-    const countryRes = await fetch(`${API}/filters/buyer-countries`);
-    const countryJson = await countryRes.json();
-    const countryList = Array.isArray(countryJson)
-      ? countryJson
-      : countryJson?.data ?? countryJson?.countries ?? [];
-    setCountries(Array.isArray(countryList) ? countryList : []);
-  } catch (err) {
-    console.error(err);
-    setCountries([]);
-  }
-  await fetchProducts(true);
-};
+      setProducts((prev) => {
+        const seen = new Set(prev.map((p) => p.product));
+        const merged = reset
+          ? list
+          : [...prev, ...list.filter((p) => !seen.has(p.product))];
+        productsOffsetRef.current = merged.length;
+        return merged;
+      });
+      setProductsHasMore(hasMore);
+    } catch (err) {
+      console.error('fetchProducts failed:', err);
+    } finally {
+      productsFetchingRef.current = false;
+      setProductsLoading(false);
+    }
+  };
+
+  const loadFilters = async () => {
+    try {
+      const countryRes = await fetch(`${API}/filters/buyer-countries`);
+      const countryJson = await countryRes.json();
+      const countryList = Array.isArray(countryJson)
+        ? countryJson
+        : countryJson?.data ?? countryJson?.countries ?? [];
+      setCountries(Array.isArray(countryList) ? countryList : []);
+    } catch (err) {
+      console.error(err);
+      setCountries([]);
+    }
+    await fetchProducts(true);
+  };
 
   useEffect(() => {
     fetchData();
   }, [page, query, countryFilter, productFilter]);
 
-  const seller = JSON.parse(localStorage.getItem("seller") || "{}");
+  const seller = JSON.parse(localStorage.getItem('seller') || '{}');
 
   const fetchData = async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
-      params.set("seller_id", seller.id);
+      params.set('seller_id', seller.id);
       params.set('limit', String(perPage));
       params.set('offset', String(page * perPage));
       if (query) params.set('search', query);
@@ -536,9 +548,9 @@ const loadFilters = async () => {
     let searchType = 'HSN';
     const lowerValue = searchValue.toLowerCase();
 
-    const companyMatch = rows.some(r => r.company_name?.toLowerCase().includes(lowerValue));
-    const productMatch = rows.some(r => r.product?.toLowerCase().includes(lowerValue));
-    const countryMatch = rows.some(r => r.country?.toLowerCase().includes(lowerValue));
+    const companyMatch = rows.some((r) => r.company_name?.toLowerCase().includes(lowerValue));
+    const productMatch = rows.some((r) => r.product?.toLowerCase().includes(lowerValue));
+    const countryMatch = rows.some((r) => r.country?.toLowerCase().includes(lowerValue));
 
     if (companyMatch) {
       actionId = 43;
@@ -553,7 +565,7 @@ const loadFilters = async () => {
 
     createActivityLog(actionId, 1, `Searched by ${searchType}: ${searchValue}`, {
       searchType: searchType,
-      searchValue: searchValue
+      searchValue: searchValue,
     });
   };
 
@@ -590,7 +602,7 @@ const loadFilters = async () => {
     if (value !== 'all') {
       createActivityLog(45, 1, `Filtered by country: ${value}`, {
         filterType: 'country',
-        filterValue: value
+        filterValue: value,
       });
     }
   };
@@ -601,7 +613,7 @@ const loadFilters = async () => {
     if (value !== 'all') {
       createActivityLog(44, 1, `Filtered by product: ${value}`, {
         filterType: 'product',
-        filterValue: value
+        filterValue: value,
       });
     }
   };
@@ -609,14 +621,14 @@ const loadFilters = async () => {
   const handleCountryDropdown = (value: string) => {
     createActivityLog(46, 1, `Selected country from dropdown: ${value}`, {
       dropdownType: 'countries',
-      selectedValue: value
+      selectedValue: value,
     });
   };
 
   const handleProductDropdown = (value: string) => {
     createActivityLog(47, 1, `Selected product from dropdown: ${value}`, {
       dropdownType: 'products',
-      selectedValue: value
+      selectedValue: value,
     });
   };
 
@@ -636,117 +648,120 @@ const loadFilters = async () => {
       setSelected(new Set(rows.map((r) => r.buyer_id)));
     }
   };
-const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_interested') => {
-  if (!buyer.email_revealed) {
-    toast.error('Please reveal email first.');
-    return;
-  }
-  if (!buyer.phone_revealed) {
-    toast.error('Please reveal phone first.');
-    return;
-  }
-  setSubmittingId(buyer.buyer_id);
 
-  try {
-    const seller = JSON.parse(localStorage.getItem("seller") || "{}");
-    const sellerId = seller.id || null;
+  /* ---------- PUT-only response handler ---------- */
+  const storeResponse = async (
+    buyer: Buyer,
+    responseType: 'interested' | 'not_interested'
+  ) => {
+    if (!buyer.email_revealed) {
+      toast.error('Please reveal email first.');
+      return;
+    }
+    if (!buyer.phone_revealed) {
+      toast.error('Please reveal phone first.');
+      return;
+    }
 
-    // ✅ If a response already exists → UPDATE (PUT), else → INSERT (POST)
-    const hasExistingResponse = buyer.response === 'interested' || buyer.response === 'not_interested';
+    setSubmittingId(buyer.buyer_id);
 
-    let data: any;
+    try {
+      const seller = JSON.parse(localStorage.getItem('seller') || '{}');
+      const sellerId = seller.id || null;
 
-    if (hasExistingResponse) {
-      const res = await fetch(`${API}/api/store-response/${buyer.buyer_id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          response: responseType,
-          seller_id: sellerId,
-        }),
-      });
-      data = await res.json();
-    } else {
       const firstEmail = buyer.emails?.split(',')[0]?.trim();
       if (!firstEmail) {
         toast.error('No email found');
         return;
       }
 
+      const wasExisting =
+        buyer.response === 'interested' || buyer.response === 'not_interested';
+
+      // Single PUT — backend upserts (update if exists, insert otherwise)
       const payload = {
-        email: firstEmail,
         response: responseType,
+        seller_id: sellerId,
+        // extra fields used by backend only when inserting a new row
+        email: firstEmail,
         companyName: buyer.company_name,
         country: buyer.country,
         contactName: buyer.contacts || buyer.company_name,
         productName: buyer.product,
         templateUsed: 'Manual Entry',
-        buyer_id: buyer.buyer_id,
-        seller_id: sellerId,
-        hsn_code: buyer.hsn_code || ''
+        hsn_code: buyer.hsn_code || '',
       };
 
-      const res = await fetch(`${API}/api/store-response`, {
-        method: 'POST',
+      const res = await fetch(`${API}/api/store-response/${buyer.buyer_id}`, {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      data = await res.json();
-    }
+      const data = await res.json();
 
-    if (data.success) {
-      setRows((prev) =>
-        prev.map((row) =>
-          row.buyer_id === buyer.buyer_id ? { ...row, response: responseType } : row
-        )
-      );
-      toast.success(
-        `${responseType === 'interested' ? '✓ Interested' : '✗ Not Interested'} ${hasExistingResponse ? 'updated' : 'recorded'}!`
-      );
+      if (data.success) {
+        setRows((prev) =>
+          prev.map((row) =>
+            row.buyer_id === buyer.buyer_id ? { ...row, response: responseType } : row
+          )
+        );
 
-      const actionId = responseType === 'interested' ? 6 : 7;
-      await createActivityLog(
-        actionId,
-        1,
-        `${responseType === 'interested' ? 'Interested' : 'Not Interested'}: ${buyer.company_name}`,
-        {
-          buyer_id: buyer.buyer_id,
-          company_name: buyer.company_name,
-          email: buyer.emails,
-          product: buyer.product,
-          hsn_code: buyer.hsn_code,
-          response: responseType,
-          operation: hasExistingResponse ? 'UPDATE' : 'INSERT',
-        }
-      );
-    } else {
-      toast.error(data.error || 'Failed to record response');
+        toast.success(
+          `${
+            responseType === 'interested' ? '✓ Interested' : '✗ Not Interested'
+          } ${wasExisting ? 'updated' : 'recorded'}!`
+        );
+
+        const actionId = responseType === 'interested' ? 6 : 7;
+        await createActivityLog(
+          actionId,
+          1,
+          `${responseType === 'interested' ? 'Interested' : 'Not Interested'}: ${
+            buyer.company_name
+          }`,
+          {
+            buyer_id: buyer.buyer_id,
+            company_name: buyer.company_name,
+            email: buyer.emails,
+            product: buyer.product,
+            hsn_code: buyer.hsn_code,
+            response: responseType,
+            operation:
+              data.data?.operation ?? (wasExisting ? 'UPDATE' : 'INSERT'),
+          }
+        );
+      } else {
+        toast.error(data.error || 'Failed to record response');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error('Failed to record response');
+    } finally {
+      setSubmittingId(null);
     }
-  } catch (error) {
-    console.error('Error:', error);
-    toast.error('Failed to record response');
-  } finally {
-    setSubmittingId(null);
-  }
-};
-  const getSelectedBuyers = () => rows.filter(r => selected.has(r.buyer_id));
+  };
+  /* ------------------------------------------------ */
+
+  const getSelectedBuyers = () => rows.filter((r) => selected.has(r.buyer_id));
 
   const getUniqueProducts = () => {
     const selectedBuyers = getSelectedBuyers();
-    return [...new Set(selectedBuyers.map(b => b.product).filter(Boolean))];
+    return [...new Set(selectedBuyers.map((b) => b.product).filter(Boolean))];
   };
 
   const getProductToSend = () => {
     const uniqueProducts = getUniqueProducts();
     if (uniqueProducts.length === 0 || uniqueProducts.length > 1) {
-      return "General Products";
+      return 'General Products';
     }
     return uniqueProducts[0];
   };
 
   const isMultipleProductsSelected = () => {
     const selectedBuyers = getSelectedBuyers();
-    const uniqueProducts = [...new Set(selectedBuyers.map(b => b.product).filter(Boolean))];
+    const uniqueProducts = [
+      ...new Set(selectedBuyers.map((b) => b.product).filter(Boolean)),
+    ];
     return uniqueProducts.length > 1;
   };
 
@@ -772,20 +787,6 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
       );
   };
 
-  const formatPhoneNumbers = (contacts) => {
-  if (!contacts) return "-";
-
-  return String(contacts)
-    .split(",")
-    .map((number) => {
-      const phone = number.trim();
-
-      return phone.replace(/^(\+?91)\s*(\d{10})$/, "$1 $2");
-    })
-    .join(", ");
-};
-
-
   const getLockedSelectedCount = () => {
     return getSelectedBuyers().filter((r) => !r.email_revealed).length;
   };
@@ -793,19 +794,18 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
   const totalPages = Math.ceil(totalCount / perPage);
   const selectedCount = selected.size;
 
-  // Calculate main content padding based on sidebar state
-  // Desktop: sidebar is 255px expanded or 70px collapsed + 20px left margin
-  // Mobile: no sidebar padding needed
   const getMainContentPadding = () => {
     if (isMobile) {
       return 'pl-2 pr-2';
     }
-    // Desktop: leave space for sidebar (255px + 20px left margin + some extra)
     return 'pl-[295px] pr-4';
   };
 
   return (
-    <div className={`min-h-screen p-1.5 sm:p-6 ${getMainContentPadding()}`} style={{ backgroundColor: '#0E223B' }}>
+    <div
+      className={`min-h-screen p-1.5 sm:p-6 ${getMainContentPadding()}`}
+      style={{ backgroundColor: '#0E223B' }}
+    >
       <div className="max-w-full sm:max-w-7xl mx-auto px-0.5 sm:px-2">
         {/* Header - Responsive */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 mb-3 sm:mb-6">
@@ -814,21 +814,28 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
               Search Buyers
             </h1>
             <p className="text-[10px] sm:text-sm text-slate-300 flex items-center gap-1.5">
-              <Users className="h-3 w-3 sm:h-4 sm:w-4 shrink-0" style={{ color: '#8EE147' }} />
-              <span className="hidden sm:inline">Find and connect with potential buyers worldwide</span>
+              <Users
+                className="h-3 w-3 sm:h-4 sm:w-4 shrink-0"
+                style={{ color: '#8EE147' }}
+              />
+              <span className="hidden sm:inline">
+                Find and connect with potential buyers worldwide
+              </span>
               <span className="sm:hidden">Find buyers worldwide</span>
             </p>
           </div>
           <Button
             onClick={async () => {
               const selectedBuyers = getSelectedBuyers();
-              const lockedCount = selectedBuyers.filter((r) => !r.email_revealed).length;
+              const lockedCount = selectedBuyers.filter(
+                (r) => !r.email_revealed
+              ).length;
               const revealedCount = selectedBuyers.length - lockedCount;
 
               if (revealedCount === 0) {
                 toast.error(
                   lockedCount === 1
-                    ? 'This buyer\'s email is locked. Reveal it first to send an email.'
+                    ? "This buyer's email is locked. Reveal it first to send an email."
                     : 'All selected buyers have locked emails. Reveal at least one to send an email.'
                 );
                 return;
@@ -836,7 +843,9 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
 
               if (lockedCount > 0) {
                 toast.warning(
-                  `${lockedCount} selected buyer${lockedCount > 1 ? 's have' : ' has'} a locked email and will be skipped.`
+                  `${lockedCount} selected buyer${
+                    lockedCount > 1 ? 's have' : ' has'
+                  } a locked email and will be skipped.`
                 );
               }
 
@@ -864,134 +873,161 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
           </Button>
         </div>
 
-       {/* Search and Filters - Responsive */}
-<div className="rounded-2xl shadow-sm p-1.5 sm:p-3 mb-2.5 sm:mb-5" style={{ backgroundColor: '#0E223B', borderColor: '#1A3355', borderWidth: '1px' }}>
-  <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-3 items-stretch sm:items-center">
-    <div className="relative flex-1 min-w-[120px] sm:min-w-[200px]">
-      <Search className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: '#8EE147' }} />
-      <Input
-        placeholder="Search HSN, Company, Product, Country..."
-        value={query}
-        onChange={handleSearchChange}
-        onKeyDown={handleSearchKeyDown}
-        className="pl-8 sm:pl-10 border-slate-700 focus:border-[#8EE147] focus:ring-[#8EE147]/20 rounded-lg sm:rounded-xl w-full h-8 sm:h-10 text-[11px] sm:text-sm text-white placeholder:text-slate-400"
-        style={{ backgroundColor: '#1A3355', borderColor: '#2A4A6B' }}
-      />
-    </div>
+        {/* Search and Filters - Responsive */}
+        <div
+          className="rounded-2xl shadow-sm p-1.5 sm:p-3 mb-2.5 sm:mb-5"
+          style={{
+            backgroundColor: '#0E223B',
+            borderColor: '#1A3355',
+            borderWidth: '1px',
+          }}
+        >
+          <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-3 items-stretch sm:items-center">
+            <div className="relative flex-1 min-w-[120px] sm:min-w-[200px]">
+              <Search
+                className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4"
+                style={{ color: '#8EE147' }}
+              />
+              <Input
+                placeholder="Search HSN, Company, Product, Country..."
+                value={query}
+                onChange={handleSearchChange}
+                onKeyDown={handleSearchKeyDown}
+                className="pl-8 sm:pl-10 border-slate-700 focus:border-[#8EE147] focus:ring-[#8EE147]/20 rounded-lg sm:rounded-xl w-full h-8 sm:h-10 text-[11px] sm:text-sm text-white placeholder:text-slate-400"
+                style={{ backgroundColor: '#1A3355', borderColor: '#2A4A6B' }}
+              />
+            </div>
 
-    <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-2">
-      {/* Country Dropdown */}
-      <div className="relative w-full sm:w-36 lg:w-44">
-        <Select value={countryFilter} onValueChange={handleCountryFilter}>
-          <SelectTrigger
-            className={`w-full rounded-lg sm:rounded-xl h-8 sm:h-10 text-[11px] sm:text-sm text-white
-              focus:ring-0 focus:ring-offset-0 focus-visible:ring-0 focus-visible:outline-none
-              ${
-                countryFilter !== 'all'
-                  ? 'border border-[#8EE147]/60 ring-1 ring-[#8EE147]/30'
-                  : 'border border-[#2A4A6B] ring-0'
-              }`}
-            style={{ backgroundColor: '#1A3355' }}
-          >
-            <Globe className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2 shrink-0" style={{ color: '#8EE147' }} />
-            <SelectValue placeholder="Country" />
-          </SelectTrigger>
-       <SelectContent style={{ backgroundColor: '#1A3355', borderColor: '#2A4A6B' }}>
-  <SelectItem value="all" className="text-white hover:bg-[#2A4A6B]">
-    All Countries
-  </SelectItem>
+            <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-2">
+              {/* Country Dropdown */}
+              <div className="relative w-full sm:w-36 lg:w-44">
+                <Select value={countryFilter} onValueChange={handleCountryFilter}>
+                  <SelectTrigger
+                    className={`w-full rounded-lg sm:rounded-xl h-8 sm:h-10 text-[11px] sm:text-sm text-white
+                      focus:ring-0 focus:ring-offset-0 focus-visible:ring-0 focus-visible:outline-none
+                      ${
+                        countryFilter !== 'all'
+                          ? 'border border-[#8EE147]/60 ring-1 ring-[#8EE147]/30'
+                          : 'border border-[#2A4A6B] ring-0'
+                      }`}
+                    style={{ backgroundColor: '#1A3355' }}
+                  >
+                    <Globe
+                      className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2 shrink-0"
+                      style={{ color: '#8EE147' }}
+                    />
+                    <SelectValue placeholder="Country" />
+                  </SelectTrigger>
+                  <SelectContent
+                    style={{ backgroundColor: '#1A3355', borderColor: '#2A4A6B' }}
+                  >
+                    <SelectItem value="all" className="text-white hover:bg-[#2A4A6B]">
+                      All Countries
+                    </SelectItem>
 
-  <div className="max-h-64 overflow-y-auto">
-    {countries.map((c) => (
-      <SelectItem
-        key={c.country}
-        value={c.country}
-        onClick={() => handleCountryDropdown(c.country)}
-        className="text-white hover:bg-[#2A4A6B]"
-      >
-        {c.country}
-      </SelectItem>
-    ))}
-  </div>
-</SelectContent>
-        </Select>
-      </div>
+                    <div className="max-h-64 overflow-y-auto">
+                      {countries.map((c) => (
+                        <SelectItem
+                          key={c.country}
+                          value={c.country}
+                          onClick={() => handleCountryDropdown(c.country)}
+                          className="text-white hover:bg-[#2A4A6B]"
+                        >
+                          {c.country}
+                        </SelectItem>
+                      ))}
+                    </div>
+                  </SelectContent>
+                </Select>
+              </div>
 
-    {/* Product Dropdown (infinite scroll) */}
-<div className="relative w-full sm:w-36 lg:w-44">
-  <Select value={productFilter} onValueChange={handleProductFilter}>
-    <SelectTrigger
-      className={`w-full rounded-lg sm:rounded-xl h-8 sm:h-10 text-[11px] sm:text-sm text-white
-        focus:ring-0 focus:ring-offset-0 focus-visible:ring-0 focus-visible:outline-none
-        ${
-          productFilter !== 'all'
-            ? 'border border-[#8EE147]/60 ring-1 ring-[#8EE147]/30'
-            : 'border border-[#2A4A6B] ring-0'
-        }`}
-      style={{ backgroundColor: '#1A3355' }}
-    >
-      <Package className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2 shrink-0" style={{ color: '#8EE147' }} />
-      <SelectValue placeholder="Product" />
-    </SelectTrigger>
+              {/* Product Dropdown (infinite scroll) */}
+              <div className="relative w-full sm:w-36 lg:w-44">
+                <Select value={productFilter} onValueChange={handleProductFilter}>
+                  <SelectTrigger
+                    className={`w-full rounded-lg sm:rounded-xl h-8 sm:h-10 text-[11px] sm:text-sm text-white
+                      focus:ring-0 focus:ring-offset-0 focus-visible:ring-0 focus-visible:outline-none
+                      ${
+                        productFilter !== 'all'
+                          ? 'border border-[#8EE147]/60 ring-1 ring-[#8EE147]/30'
+                          : 'border border-[#2A4A6B] ring-0'
+                      }`}
+                    style={{ backgroundColor: '#1A3355' }}
+                  >
+                    <Package
+                      className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2 shrink-0"
+                      style={{ color: '#8EE147' }}
+                    />
+                    <SelectValue placeholder="Product" />
+                  </SelectTrigger>
 
- <SelectContent style={{ backgroundColor: '#1A3355', borderColor: '#2A4A6B' }}>
-  <SelectItem value="all" className="text-white hover:bg-[#2A4A6B]">
-    All Products
-  </SelectItem>
+                  <SelectContent
+                    style={{ backgroundColor: '#1A3355', borderColor: '#2A4A6B' }}
+                  >
+                    <SelectItem value="all" className="text-white hover:bg-[#2A4A6B]">
+                      All Products
+                    </SelectItem>
 
-  <div
-    className="max-h-64 overflow-y-auto"
-    onScroll={(e) => {
-      const el = e.currentTarget;
-      if (
-        el.scrollTop + el.clientHeight >= el.scrollHeight - 40 &&
-        productsHasMore &&
-        !productsLoading
-      ) {
-        fetchProducts(false);
-      }
-    }}
-  >
-    {products.map((p) => (
-      <SelectItem
-        key={p.product}
-        value={p.product}
-        onClick={() => handleProductDropdown(p.product)}
-        className="text-white hover:bg-[#2A4A6B]"
-      >
-        {p.product}
-      </SelectItem>
-    ))}
+                    <div
+                      className="max-h-64 overflow-y-auto"
+                      onScroll={(e) => {
+                        const el = e.currentTarget;
+                        if (
+                          el.scrollTop + el.clientHeight >= el.scrollHeight - 40 &&
+                          productsHasMore &&
+                          !productsLoading
+                        ) {
+                          fetchProducts(false);
+                        }
+                      }}
+                    >
+                      {products.map((p) => (
+                        <SelectItem
+                          key={p.product}
+                          value={p.product}
+                          onClick={() => handleProductDropdown(p.product)}
+                          className="text-white hover:bg-[#2A4A6B]"
+                        >
+                          {p.product}
+                        </SelectItem>
+                      ))}
 
-    {productsLoading && (
-      <div className="flex items-center justify-center py-2">
-        <Loader2 className="h-4 w-4 animate-spin" style={{ color: '#8EE147' }} />
-      </div>
-    )}
-    {!productsHasMore && products.length > 0 && (
-      <div className="px-2 py-1 text-[10px] text-slate-400 text-center">
-        — end of list —
-      </div>
-    )}
-  </div>
-</SelectContent>
-  </Select>
-</div>
-    </div>
-  </div>
-</div>
+                      {productsLoading && (
+                        <div className="flex items-center justify-center py-2">
+                          <Loader2
+                            className="h-4 w-4 animate-spin"
+                            style={{ color: '#8EE147' }}
+                          />
+                        </div>
+                      )}
+                      {!productsHasMore && products.length > 0 && (
+                        <div className="px-2 py-1 text-[10px] text-slate-400 text-center">
+                          — end of list —
+                        </div>
+                      )}
+                    </div>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+        </div>
 
-         {/* Stats and Pagination */}
+        {/* Stats and Pagination */}
         <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-3 mb-2.5 sm:mb-4">
           <div className="flex flex-wrap items-center gap-1 sm:gap-4 text-[10px] sm:text-sm">
             <span className="text-slate-300">
-              Showing <span className="font-semibold text-white">{rows.length}</span> of{' '}
+              Showing{' '}
+              <span className="font-semibold text-white">{rows.length}</span> of{' '}
               <span className="font-semibold text-white">{totalCount}</span> buyers
             </span>
             {selectedCount > 0 && (
               <span className="inline-flex items-center gap-1.5 px-2 py-1 bg-[#8EE147] text-[#0E223B] rounded-full text-[10px] font-semibold">
                 <span className="flex items-center justify-center bg-[#0E223B] rounded-[3px] h-3.5 w-3.5 shrink-0">
-                  <Check className="h-2.5 w-2.5 text-[#8EE147] font-bold" strokeWidth={4} />
+                  <Check
+                    className="h-2.5 w-2.5 text-[#8EE147] font-bold"
+                    strokeWidth={4}
+                  />
                 </span>
                 {selectedCount} selected
               </span>
@@ -1004,16 +1040,23 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
               disabled={page === 0}
               onClick={() => setPage((p) => p - 1)}
               className="hover:bg-[#1A3355] transition-colors h-7 sm:h-9 px-1.5 sm:px-3 rounded-lg"
-              style={{ 
-                borderColor: '#2A4A6B', 
+              style={{
+                borderColor: '#2A4A6B',
                 color: '#8EE147',
-                backgroundColor: '#0E223B'
+                backgroundColor: '#0E223B',
               }}
             >
-              <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: '#8EE147' }} />
+              <ChevronLeft
+                className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+                style={{ color: '#8EE147' }}
+              />
             </Button>
-            <div className="px-1.5 sm:px-4 py-1 bg-[#1A3355] rounded-lg border text-[10px] sm:text-sm font-medium whitespace-nowrap" style={{ borderColor: '#2A4A6B', color: '#94A3B8' }}>
-              Page <span className="text-white">{page + 1}</span> / {totalPages || 1}
+            <div
+              className="px-1.5 sm:px-4 py-1 bg-[#1A3355] rounded-lg border text-[10px] sm:text-sm font-medium whitespace-nowrap"
+              style={{ borderColor: '#2A4A6B', color: '#94A3B8' }}
+            >
+              Page <span className="text-white">{page + 1}</span> /{' '}
+              {totalPages || 1}
             </div>
             <Button
               variant="outline"
@@ -1021,38 +1064,56 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
               disabled={page + 1 >= totalPages}
               onClick={() => setPage((p) => p + 1)}
               className="hover:bg-[#1A3355] transition-colors h-7 sm:h-9 px-1.5 sm:px-3 rounded-lg"
-              style={{ 
-                borderColor: '#2A4A6B', 
+              style={{
+                borderColor: '#2A4A6B',
                 color: '#8EE147',
-                backgroundColor: '#0E223B'
+                backgroundColor: '#0E223B',
               }}
             >
-              <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: '#8EE147' }} />
+              <ChevronRight
+                className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+                style={{ color: '#8EE147' }}
+              />
             </Button>
           </div>
         </div>
 
-        {/* Table View - Clean column-wise layout without overlap */}
+        {/* Table View */}
         {loading ? (
           <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 flex flex-col items-center justify-center h-48 sm:h-64 gap-3 sm:gap-4">
-            <Loader2 className="h-9 w-9 sm:h-11 sm:w-11 animate-spin" style={{ color: '#8EE147' }} />
+            <Loader2
+              className="h-9 w-9 sm:h-11 sm:w-11 animate-spin"
+              style={{ color: '#8EE147' }}
+            />
             <p className="text-xs sm:text-sm text-slate-400">Loading buyers...</p>
           </div>
         ) : rows.length === 0 ? (
           <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 flex flex-col items-center justify-center h-48 sm:h-64 gap-2 sm:gap-3 px-4">
             <div className="p-3 sm:p-4 bg-[#8EE147]/10 rounded-full">
-              <Search className="h-8 w-8 sm:h-10 sm:w-10" style={{ color: '#8EE147' }} />
+              <Search
+                className="h-8 w-8 sm:h-10 sm:w-10"
+                style={{ color: '#8EE147' }}
+              />
             </div>
-            <p className="text-sm sm:text-base font-medium text-white">No buyers found</p>
-            <p className="text-[10px] sm:text-sm text-slate-400 text-center">Try adjusting your filters or search terms</p>
+            <p className="text-sm sm:text-base font-medium text-white">
+              No buyers found
+            </p>
+            <p className="text-[10px] sm:text-sm text-slate-400 text-center">
+              Try adjusting your filters or search terms
+            </p>
           </div>
         ) : (
-          <div className="rounded-xl overflow-hidden shadow-sm" style={{ backgroundColor: '#0E223B' }}>
+          <div
+            className="rounded-xl overflow-hidden shadow-sm"
+            style={{ backgroundColor: '#0E223B' }}
+          >
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1200px] border-collapse">
-                {/* Table Header */}
                 <thead>
-                  <tr className="border-b" style={{ backgroundColor: '#1A3355', borderColor: '#2A4A6B' }}>
+                  <tr
+                    className="border-b"
+                    style={{ backgroundColor: '#1A3355', borderColor: '#2A4A6B' }}
+                  >
                     <th className="w-10 px-3 py-3 text-left">
                       <Checkbox
                         checked={selected.size === rows.length && rows.length > 0}
@@ -1070,7 +1131,6 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
                     <th className="px-3 py-3 text-right text-xs font-semibold" style={{ color: '#94A3B8' }}>Actions</th>
                   </tr>
                 </thead>
-                {/* Table Body */}
                 <tbody>
                   {rows.map((r) => {
                     const state = getRevealState(r);
@@ -1078,11 +1138,12 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
                       <tr
                         key={r.buyer_id}
                         className={`border-b transition-colors ${
-                          selected.has(r.buyer_id) ? 'bg-[#1A3355]' : 'hover:bg-[#1A3355]/50'
+                          selected.has(r.buyer_id)
+                            ? 'bg-[#1A3355]'
+                            : 'hover:bg-[#1A3355]/50'
                         }`}
                         style={{ borderColor: '#1A3355' }}
                       >
-                        {/* Checkbox */}
                         <td className="w-10 px-3 py-2.5">
                           <Checkbox
                             checked={selected.has(r.buyer_id)}
@@ -1091,7 +1152,6 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
                           />
                         </td>
 
-                        {/* Buyer - Company Name + Product */}
                         <td className="px-3 py-2.5">
                           <div className="flex items-center gap-2">
                             <CompanyAvatar name={r.company_name} />
@@ -1099,41 +1159,50 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
                               <button
                                 onClick={() => {
                                   setDetailBuyer(r);
-                                  createActivityLog(7, 3, `Viewed buyer details: ${r.company_name}`, {
-                                    buyer_id: r.buyer_id,
-                                    company_name: r.company_name,
-                                    hsn_code: r.hsn_code
-                                  });
+                                  createActivityLog(
+                                    7,
+                                    3,
+                                    `Viewed buyer details: ${r.company_name}`,
+                                    {
+                                      buyer_id: r.buyer_id,
+                                      company_name: r.company_name,
+                                      hsn_code: r.hsn_code,
+                                    }
+                                  );
                                 }}
                                 className="font-medium text-sm hover:underline text-left block truncate max-w-[180px] text-white"
                                 title={r.company_name}
                               >
                                 {r.company_name}
                               </button>
-                              <div className="text-xs text-slate-400 truncate max-w-[180px]" title={r.product}>
+                              <div
+                                className="text-xs text-slate-400 truncate max-w-[180px]"
+                                title={r.product}
+                              >
                                 {r.product}
                               </div>
                             </div>
                           </div>
                         </td>
 
-                        {/* Country */}
                         <td className="px-3 py-2.5">
-                          <span className="text-sm text-slate-300 truncate block max-w-[100px]" title={r.country}>
+                          <span
+                            className="text-sm text-slate-300 truncate block max-w-[100px]"
+                            title={r.country}
+                          >
                             {r.country}
                           </span>
                         </td>
 
-                        {/* Contact */}
                         <td className="px-3 py-2.5">
                           {r.phone_revealed ? (
                             <div className="flex items-center gap-1">
-   <span
-  className="text-sm text-slate-300 truncate max-w-[120px]"
-  title={formatPhoneNumbers(r.contacts)}
->
-  {formatPhoneNumbers(r.contacts)}
-</span>
+                              <span
+                                className="text-sm text-slate-300 truncate max-w-[120px]"
+                                title={formatPhoneNumbers(r.contacts)}
+                              >
+                                {formatPhoneNumbers(r.contacts)}
+                              </span>
                               <CopyButton
                                 value={r.contacts}
                                 type="phone"
@@ -1143,15 +1212,21 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
                             </div>
                           ) : (
                             <button
-                              onClick={() => revealContact(r.buyer_id, "phone")}
+                              onClick={() => revealContact(r.buyer_id, 'phone')}
                               disabled={revealingId === r.buyer_id}
                               className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-300 transition-colors whitespace-nowrap"
                             >
                               {revealingId === r.buyer_id ? (
-                                <Loader2 className="h-3 w-3 animate-spin" style={{ color: '#8EE147' }} />
+                                <Loader2
+                                  className="h-3 w-3 animate-spin"
+                                  style={{ color: '#8EE147' }}
+                                />
                               ) : (
                                 <>
-                                  <Lock className="h-3 w-3" style={{ color: '#8EE147' }} />
+                                  <Lock
+                                    className="h-3 w-3"
+                                    style={{ color: '#8EE147' }}
+                                  />
                                   <span>Locked</span>
                                 </>
                               )}
@@ -1159,11 +1234,13 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
                           )}
                         </td>
 
-                        {/* Email */}
                         <td className="px-3 py-2.5">
                           {r.email_revealed ? (
                             <div className="flex items-center gap-1">
-                              <span className="text-sm text-slate-300 truncate max-w-[150px]" title={r.emails}>
+                              <span
+                                className="text-sm text-slate-300 truncate max-w-[150px]"
+                                title={r.emails}
+                              >
                                 {r.emails}
                               </span>
                               <CopyButton
@@ -1175,15 +1252,21 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
                             </div>
                           ) : (
                             <button
-                              onClick={() => revealContact(r.buyer_id, "email")}
+                              onClick={() => revealContact(r.buyer_id, 'email')}
                               disabled={revealingId === r.buyer_id}
                               className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-300 transition-colors whitespace-nowrap"
                             >
                               {revealingId === r.buyer_id ? (
-                                <Loader2 className="h-3 w-3 animate-spin" style={{ color: '#8EE147' }} />
+                                <Loader2
+                                  className="h-3 w-3 animate-spin"
+                                  style={{ color: '#8EE147' }}
+                                />
                               ) : (
                                 <>
-                                  <Lock className="h-3 w-3" style={{ color: '#8EE147' }} />
+                                  <Lock
+                                    className="h-3 w-3"
+                                    style={{ color: '#8EE147' }}
+                                  />
                                   <span>Locked</span>
                                 </>
                               )}
@@ -1191,50 +1274,56 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
                           )}
                         </td>
 
-                        {/* Status */}
                         <td className="px-3 py-2.5 text-center">
                           <div className="flex justify-center">
                             <StatusPill state={state} />
                           </div>
                         </td>
 
-                        {/* Date */}
                         <td className="px-3 py-2.5 text-center">
                           <span className="text-xs text-slate-400 whitespace-nowrap">
                             {r.buyer_date
-                              ? new Date(r.buyer_date).toLocaleDateString('en-GB').replace(/\//g, '-')
+                              ? new Date(r.buyer_date)
+                                  .toLocaleDateString('en-GB')
+                                  .replace(/\//g, '-')
                               : '—'}
                           </span>
                         </td>
 
-                        {/* HSN */}
                         <td className="px-3 py-2.5 text-center">
                           <div className="flex justify-center">
-                            <span 
+                            <span
                               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-xs font-medium whitespace-nowrap"
                               style={{
                                 backgroundColor: '#1A3355',
                                 borderColor: '#2A4A6B',
-                                color: '#94A3B8'
+                                color: '#94A3B8',
                               }}
                             >
-                              <Hash className="h-2.5 w-2.5" style={{ color: '#8EE147' }} />
+                              <Hash
+                                className="h-2.5 w-2.5"
+                                style={{ color: '#8EE147' }}
+                              />
                               {r.hsn_code}
                             </span>
                           </div>
                         </td>
 
-                        {/* Actions */}
                         <td className="px-3 py-2.5 text-right">
                           <div className="flex items-center justify-end gap-0.5">
                             <button
                               onClick={() => {
                                 setDetailBuyer(r);
-                                createActivityLog(7, 3, `Viewed buyer details: ${r.company_name}`, {
-                                  buyer_id: r.buyer_id,
-                                  company_name: r.company_name,
-                                  hsn_code: r.hsn_code
-                                });
+                                createActivityLog(
+                                  7,
+                                  3,
+                                  `Viewed buyer details: ${r.company_name}`,
+                                  {
+                                    buyer_id: r.buyer_id,
+                                    company_name: r.company_name,
+                                    hsn_code: r.hsn_code,
+                                  }
+                                );
                               }}
                               title="View details"
                               className="p-1.5 rounded-lg hover:bg-[#1A3355] transition-colors"
@@ -1242,32 +1331,60 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
                             >
                               <Eye className="h-3.5 w-3.5" />
                             </button>
-                        <button
-  onClick={() => storeResponse(r, 'interested')}
-  disabled={submittingId === r.buyer_id}
-  title={r.response === 'interested' ? 'Marked interested' : 'Mark interested'}
-  aria-pressed={r.response === 'interested'}
-  className={`${getResponseButtonClass(r.response, 'interested')} transition-all disabled:opacity-40 disabled:cursor-not-allowed`}
->
-  {submittingId === r.buyer_id ? (
-    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-  ) : (
-    <ThumbsUp className="h-3.5 w-3.5" fill={r.response === 'interested' ? 'currentColor' : 'none'} />
-  )}
-</button>
-                           <button
-  onClick={() => storeResponse(r, 'not_interested')}
-  disabled={submittingId === r.buyer_id}
-  title={r.response === 'not_interested' ? 'Marked not interested' : 'Mark not interested'}
-  aria-pressed={r.response === 'not_interested'}
-  className={`${getResponseButtonClass(r.response, 'not_interested')} transition-all disabled:opacity-40 disabled:cursor-not-allowed`}
->
-  {submittingId === r.buyer_id ? (
-    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-  ) : (
-    <ThumbsDown className="h-3.5 w-3.5" fill={r.response === 'not_interested' ? 'currentColor' : 'none'} />
-  )}
-</button>
+                            <button
+                              onClick={() => storeResponse(r, 'interested')}
+                              disabled={submittingId === r.buyer_id}
+                              title={
+                                r.response === 'interested'
+                                  ? 'Marked interested'
+                                  : 'Mark interested'
+                              }
+                              aria-pressed={r.response === 'interested'}
+                              className={`${getResponseButtonClass(
+                                r.response,
+                                'interested'
+                              )} transition-all disabled:opacity-40 disabled:cursor-not-allowed`}
+                            >
+                              {submittingId === r.buyer_id ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <ThumbsUp
+                                  className="h-3.5 w-3.5"
+                                  fill={
+                                    r.response === 'interested'
+                                      ? 'currentColor'
+                                      : 'none'
+                                  }
+                                />
+                              )}
+                            </button>
+                            <button
+                              onClick={() => storeResponse(r, 'not_interested')}
+                              disabled={submittingId === r.buyer_id}
+                              title={
+                                r.response === 'not_interested'
+                                  ? 'Marked not interested'
+                                  : 'Mark not interested'
+                              }
+                              aria-pressed={r.response === 'not_interested'}
+                              className={`${getResponseButtonClass(
+                                r.response,
+                                'not_interested'
+                              )} transition-all disabled:opacity-40 disabled:cursor-not-allowed`}
+                            >
+                              {submittingId === r.buyer_id ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <ThumbsDown
+                                  className="h-3.5 w-3.5"
+                                  fill={
+                                    r.response === 'not_interested'
+                                      ? 'currentColor'
+                                      : 'none'
+                                  }
+                                />
+                              )}
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -1283,7 +1400,8 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
         {rows.length > 0 && (
           <div className="flex flex-col sm:flex-row justify-between items-center gap-2 sm:gap-3 mt-3 sm:mt-5 text-[10px] sm:text-sm text-slate-400">
             <span>
-              Showing {page * perPage + 1} - {Math.min((page + 1) * perPage, totalCount)} of {totalCount}
+              Showing {page * perPage + 1} -{' '}
+              {Math.min((page + 1) * perPage, totalCount)} of {totalCount}
             </span>
             <div className="flex items-center gap-1.5 sm:gap-2">
               <Button
@@ -1292,15 +1410,21 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
                 disabled={page === 0}
                 onClick={() => setPage((p) => p - 1)}
                 className="hover:bg-[#1A3355] transition-colors h-7 sm:h-9 px-1.5 sm:px-3 rounded-lg"
-                style={{ 
-                  borderColor: '#2A4A6B', 
+                style={{
+                  borderColor: '#2A4A6B',
                   color: '#8EE147',
-                  backgroundColor: '#0E223B'
+                  backgroundColor: '#0E223B',
                 }}
               >
-                <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: '#8EE147' }} />
+                <ChevronLeft
+                  className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+                  style={{ color: '#8EE147' }}
+                />
               </Button>
-              <div className="px-1.5 sm:px-3 py-1 bg-[#1A3355] rounded-lg border text-[10px] sm:text-xs font-medium" style={{ borderColor: '#2A4A6B', color: '#94A3B8' }}>
+              <div
+                className="px-1.5 sm:px-3 py-1 bg-[#1A3355] rounded-lg border text-[10px] sm:text-xs font-medium"
+                style={{ borderColor: '#2A4A6B', color: '#94A3B8' }}
+              >
                 {page + 1} / {totalPages || 1}
               </div>
               <Button
@@ -1309,13 +1433,16 @@ const storeResponse = async (buyer: Buyer, responseType: 'interested' | 'not_int
                 disabled={page + 1 >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
                 className="hover:bg-[#1A3355] transition-colors h-7 sm:h-9 px-1.5 sm:px-3 rounded-lg"
-                style={{ 
-                  borderColor: '#2A4A6B', 
+                style={{
+                  borderColor: '#2A4A6B',
                   color: '#8EE147',
-                  backgroundColor: '#0E223B'
+                  backgroundColor: '#0E223B',
                 }}
               >
-                <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: '#8EE147' }} />
+                <ChevronRight
+                  className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+                  style={{ color: '#8EE147' }}
+                />
               </Button>
             </div>
           </div>
