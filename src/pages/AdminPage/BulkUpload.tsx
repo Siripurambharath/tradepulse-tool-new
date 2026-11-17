@@ -733,15 +733,39 @@ const handleUpload = async () => {
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="mt-4 sm:mt-5 md:mt-6 text-center text-[10px] sm:text-xs md:text-sm text-slate-500">
-          <p className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-            <Clock className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4 text-[#8EE147]" />
-            <span className="break-words text-slate-400">Supported formats: .xlsx, .xls</span>
-            <span className="hidden xs:inline text-slate-600">•</span>
-            <span className="break-words text-slate-400">Max file size: 10MB</span>
-          </p>
-        </div>
+      {/* Footer */}
+<div className="mt-4 sm:mt-5 md:mt-6 text-left text-[11px] sm:text-xs md:text-sm text-slate-400">
+  <div className="flex flex-wrap items-center justify-start gap-1.5 sm:gap-2">
+    {/* Info icon FIRST + tooltip opening to the RIGHT */}
+    <div className="relative group inline-flex items-center">
+      <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#8EE147] cursor-help" />
+
+      <div
+        role="tooltip"
+        className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2 w-max max-w-[260px]
+                   opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0
+                   transition-all duration-200 z-20
+                   rounded-lg border border-[#8EE147]/40 bg-[#0E223B]
+                   px-3 py-2 text-[11px] leading-relaxed text-slate-200
+                   shadow-lg shadow-[#8EE147]/20"
+      >
+        <p className="font-semibold text-[#8EE147] mb-0.5">Upload rules</p>
+        <p>• Only .xlsx / .xls files</p>
+        <p>• Keep the file under 10 MB</p>
+        {/* arrow pointing LEFT toward the icon */}
+        <span className="absolute right-full top-1/2 -translate-y-1/2 h-2 w-2 rotate-45 border-l border-b border-[#8EE147]/40 bg-[#0E223B]" />
+      </div>
+    </div>
+
+    <span className="text-slate-400">
+      Supported formats: <span className="text-slate-300">.xlsx, .xls</span>
+    </span>
+    <span className="text-slate-600">•</span>
+    <span className="text-slate-400">
+      Max file size: <span className="text-slate-300">10 MB</span>
+    </span>
+  </div>
+</div>
       </div>
     </div>
   );

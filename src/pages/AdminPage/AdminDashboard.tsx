@@ -131,7 +131,6 @@ type CustomTooltipProps = {
   payload?: any[];
   label?: string;
 };
-
 const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, label }) => {
   if (!active || !payload || !payload.length) return null;
 
@@ -187,6 +186,52 @@ const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, label })
         <span style={{ color: '#CBD5E1', fontSize: '12px' }}>Users:</span>
         <span style={{ color: '#FFFFFF', fontSize: '12px', fontWeight: 700, marginLeft: 'auto' }}>
           {Number(users).toLocaleString()}
+        </span>
+      </div>
+    </div>
+  );
+};
+
+// ---------- Custom pie tooltip (no black box, white text) ----------
+const PieTooltip: React.FC<any> = ({ active, payload }) => {
+  if (!active || !payload || !payload.length) return null;
+
+  const item = payload[0];
+  const name = item?.name ?? '';
+  const value = item?.value ?? 0;
+  const color = item?.payload?.color ?? '#8EE147';
+
+  return (
+    <div
+      style={{
+        backgroundColor: '#0E223B',
+        border: '1px solid rgba(142, 225, 71, 0.5)',
+        borderRadius: '12px',
+        padding: '8px 12px',
+        boxShadow: '0 8px 24px rgba(142, 225, 71, 0.25)',
+        minWidth: '140px',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <span
+          style={{
+            width: '10px',
+            height: '10px',
+            borderRadius: '50%',
+            backgroundColor: color,
+            display: 'inline-block',
+          }}
+        />
+        <span style={{ color: '#CBD5E1', fontSize: '12px' }}>{name}</span>
+        <span
+          style={{
+            color: '#FFFFFF',
+            fontSize: '12px',
+            fontWeight: 700,
+            marginLeft: 'auto',
+          }}
+        >
+          {Number(value).toLocaleString()}
         </span>
       </div>
     </div>
@@ -827,24 +872,25 @@ const AdminDashboard: React.FC = () => {
                 <>
                   <ResponsiveContainer width="100%" height={200}>
                     <PieChart>
-                      <Pie
-                        data={productShare}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={50}
-                        outerRadius={80}
-                        paddingAngle={4}
-                        dataKey="value"
-                      >
-                        {productShare.map((entry, index) => (
-                          <Cell
-                            key={`cell-${index}`}
-                            fill={entry.color}
-                            stroke="#0E223B"
-                            strokeWidth={2}
-                          />
-                        ))}
-                      </Pie>
+               <Pie
+  data={productShare}
+  cx="50%"
+  cy="50%"
+  innerRadius={50}
+  outerRadius={80}
+  paddingAngle={4}
+  dataKey="value"
+>
+  {productShare.map((entry, index) => (
+    <Cell
+      key={`cell-${index}`}
+      fill={entry.color}
+      stroke="#0E223B"
+      strokeWidth={2}
+    />
+  ))}
+</Pie>
+<Tooltip content={<PieTooltip />} />
                       <Tooltip
                         contentStyle={{
                           backgroundColor: '#0E223B',
@@ -923,19 +969,10 @@ const AdminDashboard: React.FC = () => {
                       tickLine={false}
                       width={100}
                     />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#0E223B',
-                        border: '1px solid rgba(142, 225, 71, 0.5)',
-                        borderRadius: '12px',
-                        color: '#FFFFFF',
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        padding: '8px 12px',
-                        boxShadow: '0 8px 24px rgba(142, 225, 71, 0.25)',
-                      }}
-                      cursor={{ fill: 'rgba(142,225,71,0.06)' }}
-                    />
+                 <Tooltip
+  content={<PieTooltip />}
+  cursor={{ fill: 'rgba(142,225,71,0.06)' }}
+/>
                     <Bar dataKey="value" fill="#6EC035" radius={[0, 6, 6, 0]} name="Buyers" />
                   </BarChart>
                 </ResponsiveContainer>
