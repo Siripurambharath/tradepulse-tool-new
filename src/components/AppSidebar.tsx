@@ -84,7 +84,7 @@ const navItems = [
   { title: 'Tracking', url: '/tracking', icon: Activity },
   { title: 'Analytics', url: '/analytics', icon: BarChart3 },
   { title: 'History', url: '/history', icon: Clock },
-  { title: 'EmailConfig', url: '/emailconfig', icon: FileText },
+  { title: 'Email Configuration', url: '/emailconfig', icon: FileText },
 ];
 
 function useIsActive() {
@@ -93,10 +93,6 @@ function useIsActive() {
     location.pathname === url || (url !== '/search' && location.pathname.startsWith(url));
 }
 
-// ---------------------------------------------------------------------------
-// Nav list — NavLink rendered directly (no SidebarMenuButton) so the
-// collapsed-mode size clipping no longer cuts the active pill.
-// ---------------------------------------------------------------------------
 function NavList({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
   const isActive = useIsActive();
 
