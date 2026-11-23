@@ -628,31 +628,35 @@ const AdminDashboard: React.FC = () => {
               </SelectContent>
             </Select>
 
-            {/* Country Dropdown */}
-            <Select value={countryFilter} onValueChange={setCountryFilter}>
-              <SelectTrigger
-                className={`w-[150px] h-9 text-xs bg-[#0E223B] text-white rounded-xl
-                  focus:ring-0 focus:ring-offset-0 focus-visible:ring-0
-                  ${
-                    countryFilter !== 'all'
-                      ? 'border border-[#8EE147]/60 ring-1 ring-[#8EE147]/30'
-                      : 'border border-white/10 ring-0'
-                  }`}
-              >
-                <Globe className="h-3.5 w-3.5 mr-2 text-[#8EE147]" />
-                <SelectValue placeholder="Country" />
-              </SelectTrigger>
-              <SelectContent className="bg-[#0E223B] border-white/10 text-white max-h-[300px]">
-                <SelectItem value="all">All Countries</SelectItem>
-                <div className="max-h-64 overflow-y-auto">
-                  {countries.map((c: any, idx: number) => (
-                    <SelectItem key={`${c.country}-${idx}`} value={c.country}>
-                      {c.country}
-                    </SelectItem>
-                  ))}
-                </div>
-              </SelectContent>
-            </Select>
+   {/* Country Dropdown */}
+<Select value={countryFilter} onValueChange={setCountryFilter}>
+  <SelectTrigger
+    className={`w-[150px] h-9 text-xs bg-[#0E223B] text-white rounded-xl
+      focus:ring-0 focus:ring-offset-0 focus-visible:ring-0
+      ${
+        countryFilter !== 'all'
+          ? 'border border-[#8EE147]/60 ring-1 ring-[#8EE147]/30'
+          : 'border border-white/10 ring-0'
+      }`}
+  >
+    <Globe className="h-3.5 w-3.5 mr-2 text-[#8EE147]" />
+    <SelectValue placeholder="Country">
+      {countryFilter === 'all' ? 'All Countries' : countryFilter}
+    </SelectValue>
+  </SelectTrigger>
+  <SelectContent className="bg-[#0E223B] border-white/10 text-white max-h-[300px]">
+    <SelectItem value="all">All Countries</SelectItem>
+    <div className="max-h-64 overflow-y-auto">
+      {countries
+        .filter((c: any) => c?.country)
+        .map((c: any) => (
+          <SelectItem key={c.country} value={c.country}>
+            {c.country}
+          </SelectItem>
+        ))}
+    </div>
+  </SelectContent>
+</Select>
 
             <Button
               type="button"

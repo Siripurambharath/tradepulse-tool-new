@@ -26,7 +26,6 @@ export default function EmailPortDetails() {
                 href="https://myaccount.google.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#8EE147] underline"
               >
                 Google Account
               </a>
@@ -55,7 +54,6 @@ export default function EmailPortDetails() {
                 href="https://myaccount.google.com/apppasswords"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#8EE147] underline"
               >
                 App Passwords
               </a>
@@ -66,7 +64,7 @@ export default function EmailPortDetails() {
           {[
             <>
               Enter an app name, for example{" "}
-              <code className="text-[#8EE147]">GlobPulse Email</code>.
+              <code >GlobPulse Email</code>.
             </>,
             <>
               Click <strong className="text-white">Create</strong>.
@@ -109,7 +107,6 @@ export default function EmailPortDetails() {
                 href="https://account.microsoft.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#8EE147] underline"
               >
                 Microsoft Account
               </a>
@@ -185,7 +182,6 @@ export default function EmailPortDetails() {
                 href="https://login.yahoo.com/account/security"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#8EE147] underline"
               >
                 Yahoo Account Security
               </a>
@@ -278,9 +274,7 @@ export default function EmailPortDetails() {
         <div className="mt-2 rounded-xl border border-[#8EE147]/20 bg-[#122B47] overflow-hidden">
 
           <div className="p-4 border-b border-white/10 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[#8EE147]/10">
-              <ShieldCheck className="h-5 w-5 text-[#8EE147]" />
-            </div>
+          
 
             <div>
               <h2 className="text-lg font-bold text-[#8EE147]">

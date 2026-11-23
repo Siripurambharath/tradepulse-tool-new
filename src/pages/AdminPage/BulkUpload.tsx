@@ -73,7 +73,7 @@ const BuyerBulkUpload: React.FC = () => {
       ];
       if (!validTypes.includes(selectedFile.type) && 
           !selectedFile.name.match(/\.(xlsx|xls)$/)) {
-        setMessage("❌ Please select a valid Excel file (.xlsx or .xls)");
+        setMessage("❌ Please select a valid Excel file");
         setMessageType("error");
         return;
       }
@@ -738,7 +738,7 @@ const handleUpload = async () => {
   <div className="flex flex-wrap items-center justify-start gap-1.5 sm:gap-2">
     {/* Info icon FIRST + tooltip opening to the RIGHT */}
     <div className="relative group inline-flex items-center">
-      <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#8EE147] cursor-help" />
+      <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#8EE147] cursor-pointer" />
 
       <div
         role="tooltip"

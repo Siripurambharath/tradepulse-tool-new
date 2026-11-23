@@ -685,21 +685,7 @@ const sendTestMail = async () => {
 </div>
             </div>
 
-            <div className="mt-4 sm:mt-6 space-y-2">
-              {emailConfig === 0 && (
-                <div className="flex items-center gap-2 p-2 sm:p-3 bg-red-500/10 rounded-xl border border-red-500/20">
-                  <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5 text-red-400 flex-shrink-0" />
-                  <p className="text-xs sm:text-sm text-red-400">Please save configuration first before sending test email.</p>
-                </div>
-              )}
-
-              {emailConfig === 1 && emailSent === 1 && (
-                <div className="flex items-center gap-2 p-2 sm:p-3 bg-[#8EE147]/10 rounded-xl border border-[#8EE147]/20">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-[#8EE147] flex-shrink-0" />
-                  <p className="text-xs sm:text-sm text-[#8EE147]">Test email already sent successfully. Your configuration is working!</p>
-                </div>
-              )}
-            </div>
+         
 
             <div className="flex flex-wrap gap-2 sm:gap-3 mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-white/10">
               <button
@@ -767,9 +753,9 @@ const sendTestMail = async () => {
 
               {emailConfig === 1 && emailSent === 1 && (
                 <span className="flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm text-[#8EE147] w-full sm:w-auto mt-2 sm:mt-0">
-                  <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                
                   <span className="hidden xs:inline">All set! Ready to send emails.</span>
-                  <span className="xs:hidden">Ready!</span>
+                
                 </span>
               )}
             </div>
