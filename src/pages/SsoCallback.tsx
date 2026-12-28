@@ -21,7 +21,6 @@ export default function SsoCallback() {
     const verifyAndStoreUser = async () => {
       try {
         console.log('🔄 Sending token to backend for verification...');
-        console.log('📝 Token:', token.substring(0, 30) + '...');
         
         // Use fetch for better control
         const response = await fetch(
@@ -47,7 +46,6 @@ export default function SsoCallback() {
         }
 
         const data = await response.json();
-        console.log('📦 Response data:', data);
 
         if (!response.ok) {
           throw new Error(data.message || 'SSO verification failed');
@@ -58,7 +56,6 @@ export default function SsoCallback() {
         }
 
         console.log('✅ Backend verification successful!');
-        console.log('👤 User data:', data.data?.user);
 
         // Store user data
      localStorage.setItem('token', token);

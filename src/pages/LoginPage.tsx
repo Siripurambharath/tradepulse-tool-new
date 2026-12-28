@@ -17,7 +17,6 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  // If token already exists, redirect based on role
   const token = localStorage.getItem("token");
   const userRole = localStorage.getItem("userRole");
 
@@ -150,9 +149,8 @@ export default function LoginPage() {
     }
 
     try {
-            const response = await fetch(`https://globpulsebita.gfeworldwide.com/api/seller/login`, {
+            const response = await fetch(`/api/seller/login`, {
 
-      // const response = await fetch(`https://www.globpulse.com/api/seller/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
