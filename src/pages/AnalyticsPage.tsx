@@ -114,10 +114,10 @@ const AdvancedStatsCard = ({ stat, index }: any) => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05, duration: 0.6 }}
-      className="relative"
+      className="relative h-full"
     >
       <Card 
-        className="relative overflow-hidden border-0 shadow-xl bg-[#0E223B]/90 border border-white/10"
+        className="relative h-full overflow-hidden border-0 shadow-xl bg-[#0E223B]/90 border border-white/10"
         style={{
           background: 'linear-gradient(145deg, rgba(14,34,59,0.95) 0%, rgba(26,51,85,0.95) 100%)',
           border: '1px solid rgba(255,255,255,0.1)',
@@ -136,20 +136,22 @@ const AdvancedStatsCard = ({ stat, index }: any) => {
               <stat.icon className="h-5 w-5" style={{ color: stat.color }} />
             </div>
 
-            <div
-              className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold ${
-                stat.trend > 0
-                  ? 'bg-[#8EE147]/20 text-[#8EE147]'
-                  : 'bg-red-500/20 text-red-400'
-              } border ${stat.trend > 0 ? 'border-[#8EE147]/30' : 'border-red-500/30'}`}
-            >
-              {stat.trend > 0 ? (
-                <ArrowUp className="h-3 w-3" />
-              ) : (
-                <ArrowDown className="h-3 w-3" />
-              )}
-              {Math.abs(stat.trend)}%
-            </div>
+            {stat.trend !== undefined && (
+              <div
+                className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold ${
+                  stat.trend > 0
+                    ? 'bg-[#8EE147]/20 text-[#8EE147]'
+                    : 'bg-red-500/20 text-red-400'
+                } border ${stat.trend > 0 ? 'border-[#8EE147]/30' : 'border-red-500/30'}`}
+              >
+                {stat.trend > 0 ? (
+                  <ArrowUp className="h-3 w-3" />
+                ) : (
+                  <ArrowDown className="h-3 w-3" />
+                )}
+                {Math.abs(stat.trend)}%
+              </div>
+            )}
           </div>
 
           {/* Value + label */}
@@ -295,7 +297,13 @@ export default function AnalyticsPage() {
       const response = await fetch(`${API_URL}/api/tracking/counts?seller_id=${sellerId}`);
       const data = await response.json();
       if (data.success) {
-        setTrackingData(data.data);
+        setTrackingData({
+          sent: Number(data.data.sent) || 0,
+          replied: Number(data.data.replied) || 0,
+          interested: Number(data.data.interested) || 0,
+          not_interested: Number(data.data.not_interested) || 0,
+          not_contacted: 0
+        });
         setLastUpdated(new Date());
       } else {
         setError('Failed to load analytics data');
@@ -332,21 +340,23 @@ export default function AnalyticsPage() {
     return () => clearInterval(interval);
   }, []);
 
-  const totalSent = trackingData.sent;
+  // Buckets are exclusive: no response + replied + interested + not interested = all emails
+  const totalNoResponse = trackingData.sent;
   const totalReplied = trackingData.replied;
   const totalInterested = trackingData.interested;
   const totalNotInterested = trackingData.not_interested;
   const totalNotContacted = trackingData.not_contacted;
-  const emailSentNoResponse = totalSent - totalReplied;
-  const responseRate = totalSent ? Math.round((totalReplied / totalSent) * 100) : 0;
-  const interestRate = totalReplied ? Math.round((totalInterested / totalReplied) * 100) : 0;
+  const totalResponded = totalReplied + totalInterested + totalNotInterested;
+  const totalSent = totalNoResponse + totalResponded;
+  const responseRate = totalSent ? Math.round((totalResponded / totalSent) * 100) : 0;
+  const interestRate = totalResponded ? Math.round((totalInterested / totalResponded) * 100) : 0;
   const engagementRate = totalSent ? Math.round(((totalInterested + totalReplied) / totalSent) * 100) : 0;
   const conversionRate = totalSent ? Math.round((totalInterested / totalSent) * 100) : 0;
 
   const statusData = useMemo(() => {
     const counts = {
       'Not Contacted': totalNotContacted,
-      'Email Sent': emailSentNoResponse,
+      'Email Sent': totalNoResponse,
       'Replied': totalReplied,
       'Interested': totalInterested,
       'Not Interested': totalNotInterested,
@@ -358,7 +368,7 @@ export default function AnalyticsPage() {
 
   const funnelData = [
     { stage: 'Emails Sent', count: totalSent, fill: '#8EE147' },
-    { stage: 'Replied', count: totalReplied, fill: '#6EC035' },
+    { stage: 'Responded', count: totalResponded, fill: '#6EC035' },
     { stage: 'Interested', count: totalInterested, fill: '#5AA82E' },
   ];
 
@@ -369,11 +379,11 @@ export default function AnalyticsPage() {
   }, [trackingData]);
 
   const stats = [
-    { label: 'Total Emails Sent', value: totalSent.toLocaleString(), icon: Mail, color: COLORS.primary.DEFAULT, gradient: GRADIENTS.green, trend: 12, progress: Math.min((totalSent / 100) * 100, 100) },
-    { label: 'Response Rate', value: `${responseRate}%`, icon: TrendingUp, color: COLORS.success.DEFAULT, gradient: GRADIENTS.green, trend: 8, progress: responseRate },
-    { label: 'Interested', value: totalInterested.toLocaleString(), icon: ThumbsUp, color: COLORS.success.DEFAULT, gradient: GRADIENTS.green, trend: 18, progress: Math.min((totalInterested / 50) * 100, 100) },
-    { label: 'Not Interested', value: totalNotInterested.toLocaleString(), icon: ThumbsDown, color: COLORS.danger.DEFAULT, gradient: GRADIENTS.pink, trend: -5, progress: Math.min((totalNotInterested / 30) * 100, 100) },
-    { label: 'Engagement Rate', value: `${engagementRate}%`, icon: Target, color: COLORS.purple.DEFAULT, gradient: GRADIENTS.purple, trend: 10, progress: engagementRate },
+    { label: 'Total Emails Sent', value: trackingData.sent.toLocaleString(), icon: Mail, color: COLORS.primary.DEFAULT, gradient: GRADIENTS.green },
+    { label: 'Response Rate', value: `${responseRate}%`, icon: TrendingUp, color: COLORS.success.DEFAULT, gradient: GRADIENTS.green, progress: responseRate },
+    { label: 'Interested', value: totalInterested.toLocaleString(), icon: ThumbsUp, color: COLORS.success.DEFAULT, gradient: GRADIENTS.green, progress: totalSent ? Math.round((totalInterested / totalSent) * 100) : 0 },
+    { label: 'Not Interested', value: totalNotInterested.toLocaleString(), icon: ThumbsDown, color: COLORS.danger.DEFAULT, gradient: GRADIENTS.pink, progress: totalSent ? Math.round((totalNotInterested / totalSent) * 100) : 0 },
+    { label: 'Engagement Rate', value: `${engagementRate}%`, icon: Target, color: COLORS.purple.DEFAULT, gradient: GRADIENTS.purple, progress: engagementRate },
   ];
 
   if (loading) {

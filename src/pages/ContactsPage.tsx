@@ -1,4 +1,3 @@
-
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
@@ -218,6 +217,7 @@ export default function ContactsPage() {
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebounce(query, 300);
   const [templateFilter, setTemplateFilter] = useState('all');
+  const [companyFilter, setCompanyFilter] = useState('all');
   const [selected, setSelected] = useState(new Set<number>());
   const [emailOpen, setEmailOpen] = useState(false);
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -238,8 +238,9 @@ export default function ContactsPage() {
     pending: 0
   });
 
-  // Templates for dropdown
+  // Templates and companies for dropdowns
   const [templates, setTemplates] = useState<string[]>([]);
+  const [companies, setCompanies] = useState<string[]>([]);
   
   // Ref for debounce
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -253,9 +254,10 @@ export default function ContactsPage() {
     }
   };
 
-  // Load templates for dropdown
+  // Load templates and companies for dropdowns
   useEffect(() => {
     loadTemplates();
+    loadCompanies();
   }, []);
 
   const loadTemplates = async () => {
@@ -267,6 +269,18 @@ export default function ContactsPage() {
       setTemplates(response.data.map((t: any) => t.template));
     } catch (error) {
       console.error('Error loading templates:', error);
+    }
+  };
+
+  const loadCompanies = async () => {
+    try {
+      const sellerId = getSellerId();
+      if (!sellerId) return;
+
+      const response = await axios.get(`${API}/api/contacts/companies?seller_id=${sellerId}`);
+      setCompanies(response.data.map((c: any) => c.company));
+    } catch (error) {
+      console.error('Error loading companies:', error);
     }
   };
 
@@ -356,7 +370,7 @@ export default function ContactsPage() {
     }
   };
 
-  // Fetch contacts with pagination, search, and template filter
+  // Fetch contacts with pagination, search, template and company filter
   const fetchContacts = useCallback(async (isSearch = false) => {
     try {
       if (!isSearch) {
@@ -378,6 +392,7 @@ export default function ContactsPage() {
       
       if (debouncedQuery) params.set('search', debouncedQuery);
       if (templateFilter !== 'all') params.set('template', templateFilter);
+      if (companyFilter !== 'all') params.set('company', companyFilter);
 
       const response = await axios.get(`${API}/api/contacts?${params.toString()}`);
       
@@ -397,7 +412,7 @@ export default function ContactsPage() {
         setLoading(false);
       }
     }
-  }, [debouncedQuery, templateFilter, page, perPage]);
+  }, [debouncedQuery, templateFilter, companyFilter, page, perPage]);
 
   // Initial load
   useEffect(() => {
@@ -411,11 +426,12 @@ export default function ContactsPage() {
     };
   }, []);
 
-  // Fetch contacts when page, debounced query, or filter changes
+  // Fetch contacts when page, debounced query, or filters change
   useEffect(() => {
-    const isSearch = debouncedQuery.length > 0 || templateFilter !== 'all';
+    const isSearch =
+      debouncedQuery.length > 0 || templateFilter !== 'all' || companyFilter !== 'all';
     fetchContacts(isSearch);
-  }, [page, debouncedQuery, templateFilter, fetchContacts]);
+  }, [page, debouncedQuery, templateFilter, companyFilter, fetchContacts]);
 
   // Log filter activity when template filter changes
   useEffect(() => {
@@ -441,6 +457,12 @@ export default function ContactsPage() {
         selectedValue: 'all'
       });
     }
+  };
+
+  // Handle company dropdown selection
+  const handleCompanyFilterChange = (value: string) => {
+    setPage(0);
+    setCompanyFilter(value);
   };
 
   const toggleSelect = (buyerId: number) => {
@@ -689,6 +711,7 @@ export default function ContactsPage() {
               />
             </div>
             
+            {/* Template filter */}
             <div className="relative w-full sm:w-36 lg:w-48">
               <Select value={templateFilter} onValueChange={handleTemplateFilterChange}>
                 <SelectTrigger 
@@ -708,6 +731,30 @@ export default function ContactsPage() {
                 </SelectContent>
               </Select>
             </div>
+
+            {/* Company filter */}
+            <div className="relative w-full sm:w-36 lg:w-48">
+              <Select value={companyFilter} onValueChange={handleCompanyFilterChange}>
+                <SelectTrigger 
+                  className="w-full focus:border-[#8EE147] rounded-lg sm:rounded-xl h-8 sm:h-10 text-[11px] sm:text-sm text-white"
+                  style={{ backgroundColor: '#1A3355', borderColor: '#2A4A6B' }}
+                >
+                  <Building2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2 shrink-0" style={{ color: '#8EE147' }} />
+                  <SelectValue placeholder="All Companies" />
+                </SelectTrigger>
+                <SelectContent
+                  className="max-h-64"
+                  style={{ backgroundColor: '#1A3355', borderColor: '#2A4A6B' }}
+                >
+                  <SelectItem value="all" className="text-white hover:bg-[#2A4A6B]">All Companies</SelectItem>
+                  {companies.map((c) => (
+                    <SelectItem key={c} value={c} className="text-white hover:bg-[#2A4A6B]">
+                      {c}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </div>
 
@@ -718,14 +765,14 @@ export default function ContactsPage() {
               Showing <span className="font-semibold text-white">{contacts.length}</span> of{' '}
               <span className="font-semibold text-white">{totalCount}</span> contacts
             </span>
-{selected.size > 0 && (
-  <span className="inline-flex items-center gap-1.5 px-2 py-1 bg-[#8EE147] text-[#0E223B] rounded-full text-[10px] font-semibold leading-none">
-    <span className="flex items-center justify-center bg-[#0E223B] rounded-[3px] h-3.5 w-3.5 shrink-0">
-      <Check className="h-2.5 w-2.5 text-[#8EE147] font-bold" strokeWidth={4} />
-    </span>
-    <span className="leading-none">{selected.size} selected</span>
-  </span>
-)}
+            {selected.size > 0 && (
+              <span className="inline-flex items-center gap-1.5 px-2 py-1 bg-[#8EE147] text-[#0E223B] rounded-full text-[10px] font-semibold leading-none">
+                <span className="flex items-center justify-center bg-[#0E223B] rounded-[3px] h-3.5 w-3.5 shrink-0">
+                  <Check className="h-2.5 w-2.5 text-[#8EE147] font-bold" strokeWidth={4} />
+                </span>
+                <span className="leading-none">{selected.size} selected</span>
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-1 sm:gap-2">
             <Button 
@@ -776,13 +823,14 @@ export default function ContactsPage() {
             <div className="min-w-[900px] flex flex-col gap-2 sm:gap-2.5">
               {/* Column labels */}
               <div className="grid grid-cols-[32px_1.4fr_0.8fr_0.7fr_0.9fr_0.7fr_0.7fr_0.8fr_1.2fr_0.9fr] items-center gap-2 sm:gap-3 px-3 sm:px-5 text-[10px] sm:text-xs font-medium" style={{ color: '#94A3B8' }}>
- <div className="h-full w-full flex items-center justify-center">
-  <Checkbox
-    checked={selected.size === contacts.length && contacts.length > 0}
-    onCheckedChange={selectAll}
-    className="data-[state=checked]:bg-[#8EE147] data-[state=checked]:border-[#8EE147]"
-  />
-</div>        <span>Company</span>
+                <div className="h-full w-full flex items-center justify-center">
+                  <Checkbox
+                    checked={selected.size === contacts.length && contacts.length > 0}
+                    onCheckedChange={selectAll}
+                    className="data-[state=checked]:bg-[#8EE147] data-[state=checked]:border-[#8EE147]"
+                  />
+                </div>
+                <span>Company</span>
                 <span>Product</span>
                 <span>HSN</span>
                 <span>Template</span>
@@ -804,13 +852,13 @@ export default function ContactsPage() {
                     backgroundColor: selected.has(contact.buyer_id) ? '#1A3355' : '#0E223B'
                   }}
                 >
-   <div className="h-full w-full flex items-center justify-center">
-  <Checkbox
-    checked={selected.has(contact.buyer_id)}
-    onCheckedChange={() => toggleSelect(contact.buyer_id)}
-    className="data-[state=checked]:bg-[#8EE147] data-[state=checked]:border-[#8EE147]"
-  />
-</div>
+                  <div className="h-full w-full flex items-center justify-center">
+                    <Checkbox
+                      checked={selected.has(contact.buyer_id)}
+                      onCheckedChange={() => toggleSelect(contact.buyer_id)}
+                      className="data-[state=checked]:bg-[#8EE147] data-[state=checked]:border-[#8EE147]"
+                    />
+                  </div>
 
                   {/* Company: avatar + name */}
                   <div className="flex items-center gap-2 sm:gap-3 min-w-0">

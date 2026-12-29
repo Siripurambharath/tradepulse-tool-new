@@ -144,6 +144,8 @@ export default function TrackingPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const [totalBuyers, setTotalBuyers] = useState(0);
+  const firstLoadRef = useRef(true);
 
   const statuses = ['sent', 'interested', 'not_interested'];
   const perPage = 10;
@@ -259,7 +261,7 @@ export default function TrackingPage() {
 
   const fetchTrackingData = useCallback(async () => {
     try {
-      setLoading(true);
+      if (firstLoadRef.current) setLoading(true);
       setError(null);
 
       const sellerId = getSellerId();
@@ -272,7 +274,8 @@ export default function TrackingPage() {
       const params: any = {
         seller_id: sellerId,
         page: page,
-        limit: perPage
+        limit: perPage,
+        status: activeTab
       };
 
       if (searchQuery && searchQuery.trim() !== '') {
@@ -282,49 +285,41 @@ export default function TrackingPage() {
       const response = await axios.get(`${API_URL}/api/tracking/page/new`, { params });
       
       if (response.data.success) {
-        setTrackingData(response.data.data);
+        setTrackingData({
+          sent: [],
+          replied: [],
+          interested: [],
+          not_interested: [],
+          ...response.data.data
+        });
         setCounts(response.data.counts);
         setPagination(response.data.pagination);
+        setTotalBuyers(response.data.totals?.buyers || 0);
       }
 
-      createActivityLog(31, 5, 'Viewed tracking Table page');
+      if (firstLoadRef.current) {
+        createActivityLog(31, 5, 'Viewed tracking Table page');
+      }
 
     } catch (error: any) {
       console.error('Error fetching tracking data:', error);
       setError(error.message || 'Error loading tracking data');
     } finally {
+      firstLoadRef.current = false;
       setLoading(false);
     }
-  }, [getSellerId, page, searchQuery]);
+  }, [getSellerId, page, searchQuery, activeTab]);
 
-  const fetchCounts = useCallback(async () => {
-    try {
-      const sellerId = getSellerId();
-      if (!sellerId) return;
 
-      const response = await axios.get(`${API_URL}/api/tracking/counts?seller_id=${sellerId}`);
-      if (response.data.success) {
-        setCounts({
-          sent: response.data.data.sent || 0,
-          replied: response.data.data.replied || 0,
-          interested: response.data.data.interested || 0,
-          not_interested: response.data.data.not_interested || 0
-        });
-      }
-    } catch (error) {
-      console.error('Error fetching counts:', error);
-    }
-  }, [getSellerId]);
 
   useEffect(() => {
     fetchTrackingData();
-    fetchCounts();
     return () => {
       if (searchTimeoutRef.current) {
         clearTimeout(searchTimeoutRef.current);
       }
     };
-  }, [fetchTrackingData, fetchCounts]);
+  }, [fetchTrackingData]);
 
   useEffect(() => {
     setPage(1);
@@ -417,6 +412,7 @@ export default function TrackingPage() {
       tabName: tabNames[tab] || tab,
       count: filteredData.length
     });
+    setPage(1);
     setActiveTab(tab);
   };
 
@@ -432,6 +428,7 @@ export default function TrackingPage() {
       tabName: tabNames[tab] || tab,
       count: counts[tab as keyof Counts] || 0
     });
+    setPage(1);
     setActiveTab(tab);
   };
 
@@ -496,7 +493,7 @@ export default function TrackingPage() {
                 <span className="hidden xs:inline">Track all email communications and buyer responses</span>
                 <span className="xs:hidden">Track email communications</span>
                 <span className="text-[10px] sm:text-xs ml-1 sm:ml-2" style={{ color: '#64748B' }}>
-                  ({pagination.totalItems} total buyers)
+                  ({totalBuyers} total buyers)
                 </span>
               </p>
             </div>
@@ -580,13 +577,12 @@ export default function TrackingPage() {
               />
             </div>
             <div className="relative w-full sm:w-auto">
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <Select value={activeTab} onValueChange={handleTabChange}>
                 <SelectTrigger className="w-full sm:w-48 border-white/10 focus:border-[#8EE147] rounded-xl bg-white/5 text-white h-9 sm:h-10 text-sm sm:text-base">
                   <Filter className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" style={{ color: '#8EE147' }} />
                   <SelectValue placeholder="All Statuses" />
                 </SelectTrigger>
                 <SelectContent className="bg-[#0E223B] border-white/10 text-white">
-                  <SelectItem value="all">📊 All Statuses</SelectItem>
                   {statuses.map(s => (
                     <SelectItem key={s} value={s}>
                       {s === 'sent' && '📤 Sent'}
@@ -1189,7 +1185,7 @@ export default function TrackingPage() {
                 size="sm"
                 onClick={() => goToPage(pagination.currentPage - 1)}
                 disabled={pagination.currentPage <= 1}
-                className="hover:bg-[#8EE147]/10 hover:border-[#8EE147]/30 transition-colors h-8 sm:h-9 px-2.5 sm:px-3 text-white border-white/20"
+                className="bg-[#1A3355] hover:bg-[#2A4A6B] text-[#8EE147] hover:text-[#8EE147] border-[#2A4A6B] disabled:opacity-40 transition-colors h-8 sm:h-9 px-2.5 sm:px-3"
               >
                 <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </Button>
@@ -1227,7 +1223,7 @@ export default function TrackingPage() {
                 size="sm"
                 onClick={() => goToPage(pagination.currentPage + 1)}
                 disabled={pagination.currentPage >= pagination.totalPages}
-                className="hover:bg-[#8EE147]/10 hover:border-[#8EE147]/30 transition-colors h-8 sm:h-9 px-2.5 sm:px-3 text-white border-white/20"
+                className="bg-[#1A3355] hover:bg-[#2A4A6B] text-[#8EE147] hover:text-[#8EE147] border-[#2A4A6B] disabled:opacity-40 transition-colors h-8 sm:h-9 px-2.5 sm:px-3"
               >
                 <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </Button>
