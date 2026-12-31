@@ -77,6 +77,19 @@ const createActivityLog = async (actionId: number, moduleId: number, description
   }
 };
 
+// Fixed column widths shared by every tracking table
+const TrackingColGroup = () => (
+  <colgroup>
+    <col style={{ width: '20%' }} />
+    <col style={{ width: '12%' }} />
+    <col style={{ width: '16%' }} />
+    <col style={{ width: '14%' }} />
+    <col style={{ width: '12%' }} />
+    <col style={{ width: '14%' }} />
+    <col style={{ width: '12%' }} />
+  </colgroup>
+);
+
 // Interface for tracking data
 interface TrackingItem {
   buyer_id: number;
@@ -646,7 +659,8 @@ export default function TrackingPage() {
           <TabsContent value="sent">
             <div className="bg-[#0E223B]/50 backdrop-blur-sm rounded-2xl shadow-xl border border-white/10 overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full min-w-[1000px] table-fixed text-sm">
+                  <TrackingColGroup />
                   <thead>
                     <tr className="bg-gradient-to-r from-[#8EE147]/10 to-[#6EC035]/10 border-b border-white/10">
                       <th className="p-3 sm:p-4 text-left font-semibold text-slate-300 whitespace-nowrap">
@@ -696,43 +710,43 @@ export default function TrackingPage() {
                           index % 2 === 0 ? 'bg-white/5' : 'bg-white/5'
                         }`}
                       >
-                        <td className="p-3 sm:p-4">
-                          <div className="flex items-center gap-2">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <div className="flex items-center gap-2 min-w-0">
                             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-r from-[#8EE147]/20 to-[#6EC035]/20 flex items-center justify-center font-semibold text-xs flex-shrink-0" style={{ color: '#8EE147' }}>
                               {item.company_name?.charAt(0) || 'C'}
                             </div>
-                            <span className="font-medium text-white text-xs sm:text-sm truncate max-w-[80px] sm:max-w-[150px]">
+                            <span className="font-medium text-white text-xs sm:text-sm truncate min-w-0" title={item.company_name}>
                               {item.company_name}
                             </span>
                           </div>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="inline-block max-w-full truncate align-middle px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300" title={item.country}>
                             {item.country}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="text-slate-300 text-xs sm:text-sm truncate max-w-[80px] sm:max-w-[120px] block">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="text-slate-300 text-xs sm:text-sm truncate block" title={item.product_name}>
                             {item.product_name}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#8EE147]/20 text-[#8EE147] rounded-lg text-xs font-medium whitespace-nowrap">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="inline-block max-w-full truncate align-middle px-2.5 py-1 bg-[#8EE147]/20 text-[#8EE147] rounded-lg text-xs font-medium whitespace-nowrap" title={item.hsn_code}>
                             {item.hsn_code || '-'}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="inline-block max-w-full truncate align-middle px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300" title={item.current_status}>
                             {item.current_status || '-'}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
+                        <td className="p-3 sm:p-4 text-center align-middle">
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300">
                             <MessageSquare className="h-3.5 w-3.5" />
                             {item.interaction_count || 0}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
+                        <td className="p-3 sm:p-4 text-center align-middle">
                           <button
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 hover:bg-white/10 rounded-lg text-xs whitespace-nowrap text-slate-300 transition-colors"
                             onClick={() => viewDetails(item)}
@@ -774,7 +788,8 @@ export default function TrackingPage() {
           <TabsContent value="replied">
             <div className="bg-[#0E223B]/50 backdrop-blur-sm rounded-2xl shadow-xl border border-white/10 overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full min-w-[1000px] table-fixed text-sm">
+                  <TrackingColGroup />
                   <thead>
                     <tr className="bg-gradient-to-r from-[#8EE147]/10 to-[#6EC035]/10 border-b border-white/10">
                       <th className="p-3 sm:p-4 text-left font-semibold text-slate-300 whitespace-nowrap">
@@ -824,43 +839,43 @@ export default function TrackingPage() {
                           index % 2 === 0 ? 'bg-white/5' : 'bg-white/5'
                         }`}
                       >
-                        <td className="p-3 sm:p-4">
-                          <div className="flex items-center gap-2">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <div className="flex items-center gap-2 min-w-0">
                             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-r from-[#8EE147]/20 to-[#6EC035]/20 flex items-center justify-center font-semibold text-xs flex-shrink-0" style={{ color: '#8EE147' }}>
                               {item.company_name?.charAt(0) || 'C'}
                             </div>
-                            <span className="font-medium text-white text-xs sm:text-sm truncate max-w-[80px] sm:max-w-[150px]">
+                            <span className="font-medium text-white text-xs sm:text-sm truncate min-w-0" title={item.company_name}>
                               {item.company_name}
                             </span>
                           </div>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="inline-block max-w-full truncate align-middle px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300" title={item.country}>
                             {item.country}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="text-slate-300 text-xs sm:text-sm truncate max-w-[80px] sm:max-w-[120px] block">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="text-slate-300 text-xs sm:text-sm truncate block" title={item.product_name}>
                             {item.product_name}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#8EE147]/20 text-[#8EE147] rounded-lg text-xs font-medium whitespace-nowrap">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="inline-block max-w-full truncate align-middle px-2.5 py-1 bg-[#8EE147]/20 text-[#8EE147] rounded-lg text-xs font-medium whitespace-nowrap" title={item.hsn_code}>
                             {item.hsn_code || '-'}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="inline-block max-w-full truncate align-middle px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300" title={item.current_status}>
                             {item.current_status || '-'}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
+                        <td className="p-3 sm:p-4 text-center align-middle">
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300">
                             <MessageSquare className="h-3.5 w-3.5" />
                             {item.interaction_count || 0}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
+                        <td className="p-3 sm:p-4 text-center align-middle">
                           <button
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 hover:bg-white/10 rounded-lg text-xs whitespace-nowrap text-slate-300 transition-colors"
                             onClick={() => viewDetails(item)}
@@ -908,7 +923,8 @@ export default function TrackingPage() {
           <TabsContent value="interested">
             <div className="bg-[#0E223B]/50 backdrop-blur-sm rounded-2xl shadow-xl border border-white/10 overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full min-w-[1000px] table-fixed text-sm">
+                  <TrackingColGroup />
                   <thead>
                     <tr className="bg-gradient-to-r from-[#8EE147]/10 to-[#6EC035]/10 border-b border-white/10">
                       <th className="p-3 sm:p-4 text-left font-semibold text-slate-300 whitespace-nowrap">
@@ -958,43 +974,43 @@ export default function TrackingPage() {
                           index % 2 === 0 ? 'bg-white/5' : 'bg-white/5'
                         }`}
                       >
-                        <td className="p-3 sm:p-4">
-                          <div className="flex items-center gap-2">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <div className="flex items-center gap-2 min-w-0">
                             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-r from-[#8EE147]/20 to-[#6EC035]/20 flex items-center justify-center font-semibold text-xs flex-shrink-0" style={{ color: '#8EE147' }}>
                               {item.company_name?.charAt(0) || 'C'}
                             </div>
-                            <span className="font-medium text-white text-xs sm:text-sm truncate max-w-[80px] sm:max-w-[150px]">
+                            <span className="font-medium text-white text-xs sm:text-sm truncate min-w-0" title={item.company_name}>
                               {item.company_name}
                             </span>
                           </div>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="inline-block max-w-full truncate align-middle px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300" title={item.country}>
                             {item.country}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="text-slate-300 text-xs sm:text-sm truncate max-w-[80px] sm:max-w-[120px] block">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="text-slate-300 text-xs sm:text-sm truncate block" title={item.product_name}>
                             {item.product_name}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#8EE147]/20 text-[#8EE147] rounded-lg text-xs font-medium whitespace-nowrap">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="inline-block max-w-full truncate align-middle px-2.5 py-1 bg-[#8EE147]/20 text-[#8EE147] rounded-lg text-xs font-medium whitespace-nowrap" title={item.hsn_code}>
                             {item.hsn_code || '-'}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="inline-block max-w-full truncate align-middle px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300" title={item.current_status}>
                             {item.current_status || '-'}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
+                        <td className="p-3 sm:p-4 text-center align-middle">
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300">
                             <MessageSquare className="h-3.5 w-3.5" />
                             {item.interaction_count || 0}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
+                        <td className="p-3 sm:p-4 text-center align-middle">
                           <button
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 hover:bg-white/10 rounded-lg text-xs whitespace-nowrap text-slate-300 transition-colors"
                             onClick={() => viewDetails(item)}
@@ -1042,7 +1058,8 @@ export default function TrackingPage() {
           <TabsContent value="not_interested">
             <div className="bg-[#0E223B]/50 backdrop-blur-sm rounded-2xl shadow-xl border border-white/10 overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full min-w-[1000px] table-fixed text-sm">
+                  <TrackingColGroup />
                   <thead>
                     <tr className="bg-gradient-to-r from-red-500/10 to-rose-500/10 border-b border-white/10">
                       <th className="p-3 sm:p-4 text-left font-semibold text-slate-300 whitespace-nowrap">
@@ -1092,43 +1109,43 @@ export default function TrackingPage() {
                           index % 2 === 0 ? 'bg-white/5' : 'bg-white/5'
                         }`}
                       >
-                        <td className="p-3 sm:p-4">
-                          <div className="flex items-center gap-2">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <div className="flex items-center gap-2 min-w-0">
                             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-r from-red-500/20 to-rose-500/20 flex items-center justify-center font-semibold text-xs flex-shrink-0 text-red-400">
                               {item.company_name?.charAt(0) || 'C'}
                             </div>
-                            <span className="font-medium text-white text-xs sm:text-sm truncate max-w-[80px] sm:max-w-[150px]">
+                            <span className="font-medium text-white text-xs sm:text-sm truncate min-w-0" title={item.company_name}>
                               {item.company_name}
                             </span>
                           </div>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="inline-block max-w-full truncate align-middle px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300" title={item.country}>
                             {item.country}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="text-slate-300 text-xs sm:text-sm truncate max-w-[80px] sm:max-w-[120px] block">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="text-slate-300 text-xs sm:text-sm truncate block" title={item.product_name}>
                             {item.product_name}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#8EE147]/20 text-[#8EE147] rounded-lg text-xs font-medium whitespace-nowrap">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="inline-block max-w-full truncate align-middle px-2.5 py-1 bg-[#8EE147]/20 text-[#8EE147] rounded-lg text-xs font-medium whitespace-nowrap" title={item.hsn_code}>
                             {item.hsn_code || '-'}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300">
+                        <td className="p-3 sm:p-4 align-middle">
+                          <span className="inline-block max-w-full truncate align-middle px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300" title={item.current_status}>
                             {item.current_status || '-'}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
+                        <td className="p-3 sm:p-4 text-center align-middle">
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 rounded-lg text-xs whitespace-nowrap text-slate-300">
                             <MessageSquare className="h-3.5 w-3.5" />
                             {item.interaction_count || 0}
                           </span>
                         </td>
-                        <td className="p-3 sm:p-4">
+                        <td className="p-3 sm:p-4 text-center align-middle">
                           <button
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 hover:bg-white/10 rounded-lg text-xs whitespace-nowrap text-slate-300 transition-colors"
                             onClick={() => viewDetails(item)}

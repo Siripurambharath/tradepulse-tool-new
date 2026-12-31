@@ -149,7 +149,7 @@ export default function LoginPage() {
     }
 
     try {
-            const response = await fetch(`https://globpulsebita.gfeworldwide.com/api/seller/login`, {
+            const response = await fetch(`/api/seller/login`, {
 
       // const response = await fetch(`https://www.globpulse.com/api/seller/login`, {
 

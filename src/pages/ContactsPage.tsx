@@ -212,6 +212,10 @@ interface StatsData {
   pending: number;
 }
 
+// Shared column widths: header and every row use the same grid
+const GRID_COLS =
+  'grid-cols-[40px_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)_90px_100px_150px_minmax(0,1.6fr)_80px]';
+
 export default function ContactsPage() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -517,14 +521,14 @@ export default function ContactsPage() {
   const getStatusBadge = (contact: Contact) => {
     if (contact.status === 'sent') {
       return (
-        <span className="inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-medium" style={{ backgroundColor: '#1A3355', color: '#8EE147' }}>
+        <span className="inline-flex items-center whitespace-nowrap px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-medium" style={{ backgroundColor: '#1A3355', color: '#8EE147' }}>
           <CheckCircle className="h-3 w-3 mr-1" style={{ color: '#8EE147' }} />
           Sent
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-medium" style={{ backgroundColor: '#1A3355', color: '#FBBF24' }}>
+      <span className="inline-flex items-center whitespace-nowrap px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-medium" style={{ backgroundColor: '#1A3355', color: '#FBBF24' }}>
         <Clock className="h-3 w-3 mr-1" style={{ color: '#FBBF24' }} />
         Pending
       </span>
@@ -534,7 +538,7 @@ export default function ContactsPage() {
   const getResponseBadge = (contact: Contact) => {
     if (contact.response === 'interested') {
       return (
-        <span className="inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-medium" style={{ backgroundColor: '#1A3355', color: '#8EE147' }}>
+        <span className="inline-flex items-center whitespace-nowrap px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-medium" style={{ backgroundColor: '#1A3355', color: '#8EE147' }}>
           <TrendingUp className="h-3 w-3 mr-1" style={{ color: '#8EE147' }} />
           Interested
         </span>
@@ -542,14 +546,14 @@ export default function ContactsPage() {
     }
     if (contact.response === 'not_interested') {
       return (
-        <span className="inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-medium" style={{ backgroundColor: '#1A3355', color: '#F87171' }}>
+        <span className="inline-flex items-center whitespace-nowrap px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-medium" style={{ backgroundColor: '#1A3355', color: '#F87171' }}>
           <XCircle className="h-3 w-3 mr-1" style={{ color: '#F87171' }} />
           Not Interested
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-medium" style={{ backgroundColor: '#1A3355', color: '#94A3B8' }}>
+      <span className="inline-flex items-center whitespace-nowrap px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-medium" style={{ backgroundColor: '#1A3355', color: '#94A3B8' }}>
         <Clock className="h-3 w-3 mr-1" style={{ color: '#94A3B8' }} />
         Pending
       </span>
@@ -820,9 +824,12 @@ export default function ContactsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <div className="min-w-[900px] flex flex-col gap-2 sm:gap-2.5">
+            <div
+  className="min-w-[1150px] flex flex-col gap-0 rounded-2xl overflow-hidden border-2"
+  style={{ borderColor: '#1A3355', backgroundColor: '#0E223B' }}
+>
               {/* Column labels */}
-              <div className="grid grid-cols-[32px_1.4fr_0.8fr_0.7fr_0.9fr_0.7fr_0.7fr_0.8fr_1.2fr_0.9fr] items-center gap-2 sm:gap-3 px-3 sm:px-5 text-[10px] sm:text-xs font-medium" style={{ color: '#94A3B8' }}>
+              <div className={`grid ${GRID_COLS} items-center gap-3 px-3 sm:px-5 py-3 border-b-2 text-[10px] sm:text-xs font-medium`} style={{ color: '#94A3B8', borderColor: '#1A3355' }}>
                 <div className="h-full w-full flex items-center justify-center">
                   <Checkbox
                     checked={selected.size === contacts.length && contacts.length > 0}
@@ -834,7 +841,7 @@ export default function ContactsPage() {
                 <span>Product</span>
                 <span>HSN</span>
                 <span>Template</span>
-                <span>Interactions</span>
+                <span className="text-center">Interactions</span>
                 <span>Status</span>
                 <span>Response</span>
                 <span>Email</span>
@@ -844,9 +851,7 @@ export default function ContactsPage() {
               {contacts.map((contact) => (
                 <div
                   key={contact.buyer_id}
-                  className={`grid grid-cols-[32px_1.4fr_0.8fr_0.7fr_0.9fr_0.7fr_0.7fr_0.8fr_1.2fr_0.9fr] items-center gap-2 sm:gap-3 rounded-2xl shadow-sm px-3 sm:px-5 py-2.5 sm:py-3.5 transition-shadow ${
-                    selected.has(contact.buyer_id) ? 'border-2' : 'border'
-                  }`}
+                  className={`grid ${GRID_COLS} [&>*]:min-w-0 items-center gap-3 px-3 sm:px-5 py-2.5 sm:py-3.5 transition-shadow border-b-2 last:border-b-0`}
                   style={{
                     borderColor: selected.has(contact.buyer_id) ? '#8EE147' : '#1A3355',
                     backgroundColor: selected.has(contact.buyer_id) ? '#1A3355' : '#0E223B'
@@ -866,7 +871,7 @@ export default function ContactsPage() {
                     <div className="min-w-0">
                       <button
                         onClick={() => viewContactDetails(contact.buyer_id)}
-                        className="font-semibold text-left hover:underline block text-white"
+                        className="font-semibold text-left hover:underline block w-full truncate text-sm text-white"
                         title={contact.company_name}
                       >
                         {contact.company_name || '-'}
@@ -881,13 +886,15 @@ export default function ContactsPage() {
 
                   {/* HSN */}
                   <div>
-                    <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg border text-[9px] sm:text-xs font-medium whitespace-nowrap" style={{
+                    <span className="inline-flex max-w-full items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg border text-[9px] sm:text-xs font-medium whitespace-nowrap" style={{
                       backgroundColor: '#1A3355',
                       borderColor: '#2A4A6B',
                       color: '#94A3B8'
                     }}>
-                      <Hash className="h-2.5 w-2.5 sm:h-3 sm:w-3" style={{ color: '#8EE147' }} />
-                      {contact.hsn_code || '-'}
+                      <Hash className="h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0" style={{ color: '#8EE147' }} />
+                      <span className="truncate" title={contact.hsn_code}>
+                        {contact.hsn_code || '-'}
+                      </span>
                     </span>
                   </div>
 
@@ -897,7 +904,7 @@ export default function ContactsPage() {
                   </span>
 
                   {/* Interactions */}
-                  <span className="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full font-bold text-[10px] sm:text-sm border" style={{
+                  <span className="justify-self-center inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full font-bold text-[10px] sm:text-sm border" style={{
                     backgroundColor: '#1A3355',
                     borderColor: '#2A4A6B',
                     color: '#8EE147'
